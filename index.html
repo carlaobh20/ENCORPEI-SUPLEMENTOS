@@ -12,7 +12,7 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050507'/%3E%3Cpolygon points='19,3 9,18 15,18 12,29 24,14 18,14' fill='%23E5C77A'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050507'/%3E%3Cpath d='M10 23L13 9h2.2l1.2 6.8L21.5 3l-2 10.5L22.5 9 20 23h-2.3l-1.4-7-5.5 13 1.9-10L10 23z' fill='%23E5C77A'/%3E%3C/svg%3E"
     />
 
     <!-- Tipografia: Barlow Condensed (Display Atlético) + Inter (Corpo) -->
@@ -26,41 +26,17 @@
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <!-- Definição global do gradiente dourado metálico (visível para Chromium/Safari/Firefox) -->
-    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute; overflow: hidden" aria-hidden="true">
-      <defs>
-        <linearGradient id="encorpei-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#F5E2AA" />
-          <stop offset="46%" stop-color="#C9A24B" />
-          <stop offset="100%" stop-color="#9A752B" />
-        </linearGradient>
-      </defs>
-      <symbol id="encorpei-logo" viewBox="0 0 218 56">
-        <polygon
-          points="26,2 8,31 19,31 11,54 32,24 21,24"
-          fill="url(#encorpei-gold-grad)"
-        />
-        <text
-          x="36"
-          y="43"
-          fill="url(#encorpei-gold-grad)"
-          font-family="Barlow Condensed, Arial, sans-serif"
-          font-size="42"
-          font-weight="800"
-          font-style="italic"
-          letter-spacing="1.5"
-        >ENCORPEI</text>
-      </symbol>
-    </svg>
-
     <!-- 1. Navbar Fixa -->
     <header class="site-header" id="site-header">
       <div class="container nav-inner">
         <div class="nav-brand-group">
           <a href="#hero" class="brand-wordmark" aria-label="ENCORPEI Suplementos — Início">
-            <svg viewBox="0 0 218 56" width="128" height="33" aria-hidden="true">
-              <use href="#encorpei-logo" />
-            </svg>
+            <img
+              src="assets/images/logo-encorpei.png"
+              alt="ENCORPEI"
+              width="688"
+              height="356"
+            />
           </a>
           <span class="nav-divider" aria-hidden="true"></span>
           <nav class="nav-links" aria-label="Navegação principal">
@@ -120,8 +96,13 @@
     <!-- Menu Mobile -->
     <div class="mobile-nav" id="mobile-nav" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
       <div class="mobile-nav-top">
-        <a href="#hero" class="brand-wordmark" aria-label="ENCORPEI">
-          <svg viewBox="0 0 218 56" width="122" height="31" aria-hidden="true"><use href="#encorpei-logo" /></svg>
+        <a href="#hero" class="brand-wordmark brand-wordmark--mobile" aria-label="ENCORPEI">
+          <img
+            src="assets/images/logo-encorpei.png"
+            alt="ENCORPEI"
+            width="688"
+            height="356"
+          />
         </a>
         <button type="button" class="icon-btn" id="mobile-nav-close" aria-label="Fechar menu">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -600,7 +581,13 @@
               <div class="phone-screen">
                 <div class="phone-notch" aria-hidden="true"></div>
                 <div class="app-topbar">
-                  <svg viewBox="0 0 218 56" width="94" height="24" aria-hidden="true"><use href="#encorpei-logo" /></svg>
+                  <img
+                    src="assets/images/logo-encorpei.png"
+                    alt="ENCORPEI"
+                    class="brand-logo-app"
+                    width="688"
+                    height="356"
+                  />
                   <span class="app-member-label">Membro ativo</span>
                 </div>
 
@@ -771,7 +758,12 @@
         <div class="footer-grid">
           <div class="footer-brand">
             <a href="#hero" class="brand-wordmark brand-wordmark--footer" aria-label="ENCORPEI">
-              <svg viewBox="0 0 218 56" width="146" height="37" aria-hidden="true"><use href="#encorpei-logo" /></svg>
+              <img
+                src="assets/images/logo-encorpei.png"
+                alt="ENCORPEI"
+                width="688"
+                height="356"
+              />
             </a>
             <p>
               Suplementação Black &amp; Gold desenvolvida com foco em pureza, constância e integração ao ecossistema de saúde Encorpei.

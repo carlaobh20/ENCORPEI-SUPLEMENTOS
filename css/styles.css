@@ -182,7 +182,7 @@ ol {
   margin-inline: auto;
 }
 
-/* Logo SVG */
+/* Logo oficial extraída da embalagem Black & Gold */
 .brand-wordmark {
   display: inline-flex;
   align-items: center;
@@ -190,14 +190,36 @@ ol {
   flex-shrink: 0;
 }
 
-.brand-wordmark svg {
-  height: 32px;
+.brand-wordmark img {
+  height: 44px;
   width: auto;
   display: block;
+  object-fit: contain;
+  transition: filter var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
-.brand-wordmark--footer svg {
-  height: 36px;
+.brand-wordmark:hover img {
+  filter: drop-shadow(0 0 12px rgba(229, 199, 122, 0.35));
+  transform: translateY(-0.5px);
+}
+
+.brand-wordmark--mobile img {
+  height: 40px;
+}
+
+.brand-wordmark--footer img {
+  height: 64px;
+}
+
+@media (min-width: 960px) {
+  .brand-wordmark img {
+    height: 52px;
+  }
+
+  .brand-wordmark--footer img {
+    height: 66px;
+  }
 }
 
 /* Botões */
@@ -1539,9 +1561,11 @@ ol {
   border-bottom: 1px solid rgba(201, 162, 75, 0.16);
 }
 
-.app-topbar svg {
-  height: 22px;
+.app-topbar .brand-logo-app {
+  height: 29px;
   width: auto;
+  display: block;
+  object-fit: contain;
   flex-shrink: 0;
 }
 
