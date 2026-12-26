@@ -5,12 +5,33 @@
 (function () {
   'use strict';
 
+  const STORE_CONFIG = window.ENCORPEI_STORE_CONFIG || {
+    whatsappNumber: '',
+    pixKey: '',
+    pixReceiverName: 'ENCORPEI Suplementos',
+    pixDiscountRate: 0.05,
+    maxInstallments: 6,
+    shippingRates: {
+      near: {
+        pac: { label: 'Envio Padrão (PAC)', price: 19.9, days: '2 a 4 dias úteis' },
+        sedex: { label: 'Expresso (Sedex)', price: 34.9, days: '1 a 2 dias úteis' },
+      },
+      far: {
+        pac: { label: 'Envio Padrão (PAC)', price: 29.9, days: '5 a 9 dias úteis' },
+        sedex: { label: 'Expresso (Sedex)', price: 49.9, days: '2 a 4 dias úteis' },
+      },
+    },
+    coupons: {},
+  };
+
   const {
     FREE_SHIPPING_THRESHOLD,
     PRODUCTS,
     PROTOCOL_BUNDLE,
     SECONDARY_PACKS,
     VISION_360_NODES,
+    BATCH_REPORTS,
+    LEGAL_DOCS,
     FAQ_ITEMS,
   } = window.ENCORPEI_DATA;
 
@@ -28,6 +49,14 @@
   // Estado local da aplicação
   const state = {
     productModes: {}, // { [productId]: 'avulsa' | 'assinatura' }
+    productFlavors: {}, // { [productId]: flavorName }
+    appliedCoupon: null, // { code, percent, label }
+    cep: '',
+    shippingMethod: 'pac', // 'pac' | 'sedex'
+    paymentMethod: 'pix', // 'pix' | 'credit_card'
+    checkoutStep: 1,
+    activeProductModalId: null,
+    lastOrderSummaryText: '',
     cart: loadCart(),
     lastFocusedElement: null,
     activeOverlay: null,
@@ -35,6 +64,7 @@
 
   PRODUCTS.forEach((p) => {
     state.productModes[p.id] = 'avulsa';
+    state.productFlavors[p.id] = (p.flavors && p.flavors[0]) || 'Padrão';
   });
 
   function loadCart() {
@@ -116,10 +146,30 @@
     cartSubtotal: document.getElementById('cart-subtotal'),
     cartSavingsRow: document.getElementById('cart-savings-row'),
     cartSavings: document.getElementById('cart-savings'),
+    cartCouponForm: document.getElementById('cart-coupon-form'),
+    cartCouponInput: document.getElementById('cart-coupon-input'),
+    cartCouponFeedback: document.getElementById('cart-coupon-feedback'),
+    cartCouponRow: document.getElementById('cart-coupon-row'),
+    cartCouponLabel: document.getElementById('cart-coupon-label'),
+    cartCouponAmount: document.getElementById('cart-coupon-amount'),
+    cartCepForm: document.getElementById('cart-cep-form'),
+    cartCepInput: document.getElementById('cart-cep-input'),
+    cartCepFeedback: document.getElementById('cart-cep-feedback'),
     shippingText: document.getElementById('shipping-text'),
     shippingBarFill: document.getElementById('shipping-bar-fill'),
     checkoutBtn: document.getElementById('checkout-btn'),
-    checkoutFeedback: document.getElementById('checkout-feedback'),
+    checkoutModal: document.getElementById('checkout-modal'),
+    checkoutForm: document.getElementById('checkout-form'),
+    checkoutLayout: document.getElementById('checkout-layout'),
+    checkoutSteps: document.getElementById('checkout-steps'),
+    checkoutSuccess: document.getElementById('checkout-success'),
+    bundleFlavorWhey: document.getElementById('bundle-flavor-whey'),
+    bundleFlavorPre: document.getElementById('bundle-flavor-pre'),
+    bundleFlavorHiper: document.getElementById('bundle-flavor-hiper'),
+    productModal: document.getElementById('product-modal'),
+    batchModal: document.getElementById('batch-modal'),
+    trackModal: document.getElementById('track-modal'),
+    legalModal: document.getElementById('legal-modal'),
     b2bModal: document.getElementById('b2b-modal'),
     b2bOpenBtns: document.querySelectorAll('[data-open-b2b]'),
     b2bForm: document.getElementById('b2b-form'),
@@ -162,6 +212,23 @@
     els.productsGrid.innerHTML = PRODUCTS.map((product, index) => {
       const mode = state.productModes[product.id] || 'avulsa';
       const pricing = getProductPricing(product, mode);
+      const flavors = product.flavors || ['Padrão'];
+      const selectedFlavor = state.productFlavors[product.id] || flavors[0];
+      const flavorHtml =
+        flavors.length > 1
+          ? `
+            <div class="product-flavor-wrap">
+              <label class="product-flavor-label" for="flavor-${product.id}">Sabor</label>
+              <select class="product-flavor-select" id="flavor-${product.id}" data-flavor-select="${product.id}">
+                ${flavors
+                  .map(
+                    (f) => `<option value="${f}" ${f === selectedFlavor ? 'selected' : ''}>${f}</option>`
+                  )
+                  .join('')}
+              </select>
+            </div>
+          `
+          : `<p class="product-flavor-wrap product-flavor-label">${flavors[0]}</p>`;
 
       return `
         <article class="product-card reveal" data-product-id="${product.id}" style="--reveal-delay: ${index * 70}ms">
@@ -179,6 +246,8 @@
             <h3 class="product-title">${product.name}</h3>
             <p class="product-meta">${product.meta}</p>
             <p class="product-desc">${product.description}</p>
+
+            ${flavorHtml}
 
             <div class="purchase-toggle" role="radiogroup" aria-label="Modalidade de compra para ${product.shortName}">
               <button
@@ -225,6 +294,14 @@
               data-add-product="${product.id}"
             >
               Adicionar ao carrinho
+            </button>
+
+            <button
+              type="button"
+              class="product-specs-link"
+              data-open-product="${product.id}"
+            >
+              Tabela nutricional e laudo
             </button>
           </div>
         </article>
@@ -358,9 +435,71 @@
     ).join('');
   }
 
+  // ---------- Helpers de Validação, Máscaras, Frete e Cupom ----------
+  function maskCPF(value) {
+    const d = String(value || '').replace(/\D/g, '').slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return `${d.slice(0, 3)}.${d.slice(3)}`;
+    if (d.length <= 9) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`;
+    return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+  }
+
+  function isValidCPF(cpf) {
+    const d = String(cpf || '').replace(/\D/g, '');
+    if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+    let sum = 0;
+    for (let i = 0; i < 9; i += 1) sum += parseInt(d[i], 10) * (10 - i);
+    let rev = 11 - (sum % 11);
+    if (rev >= 10) rev = 0;
+    if (rev !== parseInt(d[9], 10)) return false;
+    sum = 0;
+    for (let i = 0; i < 10; i += 1) sum += parseInt(d[i], 10) * (11 - i);
+    rev = 11 - (sum % 11);
+    if (rev >= 10) rev = 0;
+    return rev === parseInt(d[10], 10);
+  }
+
+  function maskCEP(value) {
+    const d = String(value || '').replace(/\D/g, '').slice(0, 8);
+    if (d.length <= 5) return d;
+    return `${d.slice(0, 5)}-${d.slice(5)}`;
+  }
+
+  function getShippingQuotes(cepValue, freeShippingEligible) {
+    const digits = String(cepValue || '').replace(/\D/g, '');
+    const first = digits.length ? parseInt(digits[0], 10) : 0;
+    const isNear = [0, 1, 2, 3, 8, 9].includes(first);
+    const tier = isNear ? STORE_CONFIG.shippingRates.near : STORE_CONFIG.shippingRates.far;
+    return {
+      pac: {
+        ...tier.pac,
+        cost: freeShippingEligible ? 0 : tier.pac.price,
+      },
+      sedex: {
+        ...tier.sedex,
+        cost: tier.sedex.price,
+      },
+    };
+  }
+
+  function applyCouponCode(rawCode) {
+    const clean = String(rawCode || '').trim().toUpperCase();
+    if (!clean) {
+      state.appliedCoupon = null;
+      return { ok: true, cleared: true };
+    }
+    const found = STORE_CONFIG.coupons && STORE_CONFIG.coupons[clean];
+    if (!found) {
+      return { ok: false, message: 'Cupom inválido. Tente CEO360, APPENCORPEI ou PRIMEIRACOMPRA.' };
+    }
+    state.appliedCoupon = found;
+    return { ok: true, coupon: found };
+  }
+
   // ---------- Carrinho Lateral ----------
   function addToCart(item) {
-    const key = `${item.id}::${item.mode}`;
+    const flavor = item.flavor || '';
+    const key = `${item.id}::${item.mode}::${flavor}`;
     const existing = state.cart.find((line) => line.key === key);
 
     if (existing) {
@@ -371,6 +510,7 @@
         id: item.id,
         name: item.name,
         mode: item.mode,
+        flavor,
         modeLabel: item.modeLabel,
         price: item.price,
         comparePrice: item.comparePrice || null,
@@ -426,8 +566,30 @@
     const freeShipping = hasBundleFreeShipping || subtotal >= FREE_SHIPPING_THRESHOLD;
     const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
     const progress = freeShipping ? 100 : Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+    const couponDiscount = state.appliedCoupon ? subtotal * state.appliedCoupon.percent : 0;
+    const afterCoupon = Math.max(0, subtotal - couponDiscount);
+    const quotes = getShippingQuotes(state.cep, freeShipping);
+    const selectedShipping = quotes[state.shippingMethod] || quotes.pac;
+    const shippingCost = state.cep.replace(/\D/g, '').length === 8 ? selectedShipping.cost : freeShipping ? 0 : null;
+    const pixDiscount =
+      state.paymentMethod === 'pix' ? afterCoupon * (STORE_CONFIG.pixDiscountRate || 0.05) : 0;
+    const grandTotal = afterCoupon + (shippingCost || 0) - pixDiscount;
 
-    return { count, subtotal, savings, freeShipping, remaining, progress };
+    return {
+      count,
+      subtotal,
+      savings,
+      couponDiscount,
+      afterCoupon,
+      freeShipping,
+      remaining,
+      progress,
+      quotes,
+      selectedShipping,
+      shippingCost,
+      pixDiscount,
+      grandTotal,
+    };
   }
 
   function renderCart() {
@@ -491,11 +653,19 @@
         .join('');
     }
 
-    if (els.cartSubtotal) els.cartSubtotal.textContent = formatBRL(summary.subtotal);
+    if (els.cartSubtotal) els.cartSubtotal.textContent = formatBRL(summary.afterCoupon);
     if (els.cartSavingsRow && els.cartSavings) {
       const showSavings = summary.savings > 0.01;
       els.cartSavingsRow.classList.toggle('is-hidden', !showSavings);
       els.cartSavings.textContent = `- ${formatBRL(summary.savings)}`;
+    }
+    if (els.cartCouponRow && els.cartCouponAmount && els.cartCouponLabel) {
+      const hasCoupon = Boolean(state.appliedCoupon && summary.couponDiscount > 0.01);
+      els.cartCouponRow.classList.toggle('is-hidden', !hasCoupon);
+      if (hasCoupon) {
+        els.cartCouponLabel.textContent = `Cupom ${state.appliedCoupon.code} (-${Math.round(state.appliedCoupon.percent * 100)}%)`;
+        els.cartCouponAmount.textContent = `- ${formatBRL(summary.couponDiscount)}`;
+      }
     }
 
     if (els.cartPackNudge) {
@@ -596,19 +766,35 @@
         const product = PRODUCTS.find((p) => p.id === productId);
         if (!product) return;
         const mode = state.productModes[productId] || 'avulsa';
+        const flavor = state.productFlavors[productId] || (product.flavors && product.flavors[0]) || '';
         const isSub = mode === 'assinatura';
+        const baseLabel = isSub ? 'Assinatura mensal (15% OFF)' : 'Compra avulsa';
         addToCart({
           id: product.id,
           name: product.name,
           mode,
-          modeLabel: isSub ? 'Assinatura mensal (15% OFF)' : 'Compra avulsa',
+          flavor,
+          modeLabel: flavor ? `${flavor} • ${baseLabel}` : baseLabel,
           price: isSub ? product.subscriptionPrice : product.price,
           comparePrice: isSub ? product.price : null,
           freeShipping: false,
           image: product.image,
           alt: product.alt,
         });
+        return;
       }
+
+      const specsBtn = event.target.closest('[data-open-product]');
+      if (specsBtn) {
+        openProductModal(specsBtn.dataset.openProduct);
+      }
+    });
+
+    // Troca de sabor nos cards de produto
+    els.productsGrid?.addEventListener('change', (event) => {
+      const select = event.target.closest('[data-flavor-select]');
+      if (!select) return;
+      state.productFlavors[select.dataset.flavorSelect] = select.value;
     });
 
     // Ritual do Protocolo: troca entre momentos do dia
@@ -670,7 +856,10 @@
         id: pack.id,
         name: pack.name,
         mode: 'pack',
-        modeLabel: 'Pack 360° • Frete grátis',
+        flavor: pack.defaultFlavorLabel || '',
+        modeLabel: pack.defaultFlavorLabel
+          ? `${pack.defaultFlavorLabel} • Frete grátis`
+          : 'Pack 360° • Frete grátis',
         price: pack.price,
         comparePrice: pack.compareAtPrice,
         freeShipping: true,
@@ -685,13 +874,18 @@
       document.getElementById('protocolo')?.scrollIntoView({ behavior: 'smooth' });
     });
 
-    // Adicionar Protocolo 30 Dias
+    // Adicionar Protocolo 30 Dias com sabores escolhidos
     els.protocolAddBtn?.addEventListener('click', () => {
+      const w = els.bundleFlavorWhey?.value || 'Chocolate Belga';
+      const p = els.bundleFlavorPre?.value || 'Frutas Vermelhas';
+      const h = els.bundleFlavorHiper?.value || 'Chocolate Belga';
+      const flavorSummary = `Whey ${w} • Pré ${p} • Hiper ${h}`;
       addToCart({
         id: PROTOCOL_BUNDLE.id,
         name: PROTOCOL_BUNDLE.name,
         mode: 'protocolo',
-        modeLabel: 'Caixa colecionadora • Frete grátis',
+        flavor: flavorSummary,
+        modeLabel: `${flavorSummary} • Frete grátis`,
         price: PROTOCOL_BUNDLE.price,
         comparePrice: PROTOCOL_BUNDLE.compareAtPrice,
         freeShipping: true,
@@ -748,32 +942,86 @@
       }
     });
 
-    // Botão Finalizar Pedido (salva rascunho pronto para checkout/Supabase)
-    els.checkoutBtn?.addEventListener('click', async () => {
-      if (state.cart.length === 0) return;
-      const summary = computeCartSummary();
-      els.checkoutBtn.disabled = true;
-      els.checkoutBtn.textContent = 'Preparando pedido...';
-
-      try {
-        await window.EncorpeiService.submitOrderDraft({
-          items: state.cart,
-          subtotal: summary.subtotal,
-          discountTotal: summary.savings,
-          freeShipping: summary.freeShipping,
-        });
-        if (els.checkoutFeedback) {
-          els.checkoutFeedback.textContent =
-            'Pedido registrado com sucesso! O checkout de pagamento será conectado na próxima etapa com Supabase.';
-          els.checkoutFeedback.classList.remove('is-hidden');
+    // Cupom dentro do Carrinho
+    els.cartCouponForm?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const res = applyCouponCode(els.cartCouponInput?.value || '');
+      if (els.cartCouponFeedback) {
+        els.cartCouponFeedback.classList.remove('is-hidden', 'is-error');
+        if (!res.ok) {
+          els.cartCouponFeedback.textContent = res.message;
+          els.cartCouponFeedback.classList.add('is-error');
+        } else if (res.cleared) {
+          els.cartCouponFeedback.textContent = 'Cupom removido.';
+        } else {
+          els.cartCouponFeedback.textContent = `Cupom ${res.coupon.code} (${res.coupon.label}) aplicado!`;
+          const coCoupon = document.getElementById('co-coupon');
+          if (coCoupon) coCoupon.value = res.coupon.code;
         }
-      } catch (_err) {
-        showToast('Não foi possível registrar o pedido agora. Tente novamente.');
-      } finally {
-        els.checkoutBtn.disabled = false;
-        els.checkoutBtn.textContent = 'Finalizar pedido';
       }
+      renderCart();
+      renderCheckoutSummary();
     });
+
+    // Cálculo de Frete por CEP dentro do Carrinho
+    els.cartCepInput?.addEventListener('input', (event) => {
+      event.target.value = maskCEP(event.target.value);
+    });
+
+    els.cartCepForm?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const raw = els.cartCepInput?.value || '';
+      const digits = raw.replace(/\D/g, '');
+      if (digits.length !== 8) {
+        if (els.cartCepFeedback) {
+          els.cartCepFeedback.textContent = 'Informe um CEP válido com 8 dígitos.';
+          els.cartCepFeedback.classList.remove('is-hidden');
+          els.cartCepFeedback.classList.add('is-error');
+        }
+        return;
+      }
+      state.cep = maskCEP(digits);
+      const coCep = document.getElementById('co-cep');
+      if (coCep) coCep.value = state.cep;
+      const summary = computeCartSummary();
+      const pacLabel = summary.quotes.pac.cost === 0 ? 'Grátis' : formatBRL(summary.quotes.pac.cost);
+      if (els.cartCepFeedback) {
+        els.cartCepFeedback.classList.remove('is-hidden', 'is-error');
+        els.cartCepFeedback.textContent = `PAC: ${pacLabel} (${summary.quotes.pac.days}) • Sedex: ${formatBRL(summary.quotes.sedex.cost)} (${summary.quotes.sedex.days})`;
+      }
+      renderCheckoutSummary();
+    });
+
+    // Botão Ir para o Checkout Seguro (abre modal 3 etapas)
+    els.checkoutBtn?.addEventListener('click', () => {
+      if (state.cart.length === 0) return;
+      openCheckoutModal();
+    });
+
+    // Modais de produto, laudo, rastreio e políticas legais
+    document.querySelectorAll('[data-open-batch]').forEach((btn) => {
+      btn.addEventListener('click', () => openBatchModal());
+    });
+    document.querySelectorAll('[data-open-track]').forEach((btn) => {
+      btn.addEventListener('click', () => openTrackModal());
+    });
+    document.querySelectorAll('[data-open-legal]').forEach((btn) => {
+      btn.addEventListener('click', () => openLegalModal(btn.dataset.openLegal));
+    });
+
+    [els.checkoutModal, els.productModal, els.batchModal, els.trackModal, els.legalModal].forEach(
+      (modal) => {
+        modal?.querySelectorAll('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => closeActiveOverlay());
+        });
+        modal?.addEventListener('click', (event) => {
+          if (event.target === modal) closeActiveOverlay();
+        });
+      }
+    );
+
+    bindCheckoutEvents();
+    bindUtilityModalsEvents();
 
     // Modal B2B
     els.b2bOpenBtns.forEach((btn) => btn.addEventListener('click', openB2BModal));
@@ -1186,6 +1434,524 @@
       { threshold: 0.35 }
     );
     obs.observe(ring);
+  }
+
+  // ---------- Modal de Produto & Tabela Nutricional ----------
+  function openProductModal(productId) {
+    const product = PRODUCTS.find((p) => p.id === productId);
+    if (!product || !els.productModal) return;
+    state.activeProductModalId = product.id;
+
+    document.getElementById('pm-title').textContent = product.name;
+    document.getElementById('pm-meta').textContent = product.meta;
+    const img = document.getElementById('pm-img');
+    img.src = product.image;
+    img.alt = product.alt;
+    document.getElementById('pm-desc').textContent = product.description;
+    document.getElementById('pm-serving').textContent = product.servingSize || '-';
+    document.getElementById('pm-ingredients').textContent = product.ingredients || '-';
+    document.getElementById('pm-how').textContent = product.howToUse || '-';
+
+    const batchLink = document.getElementById('pm-batch-link');
+    batchLink.textContent = `${product.batchCode} (ver laudo)`;
+    batchLink.dataset.batchCode = product.batchCode;
+
+    const tbody = document.getElementById('pm-nutrition-body');
+    tbody.innerHTML = (product.nutritionTable || [])
+      .map(
+        ([label, amount, vd]) => `
+        <tr>
+          <td>${label}</td>
+          <td>${amount}</td>
+          <td>${vd}</td>
+        </tr>
+      `
+      )
+      .join('');
+
+    const flavorField = document.getElementById('pm-flavor-field');
+    const flavorSelect = document.getElementById('pm-flavor-select');
+    const flavors = product.flavors || ['Padrão'];
+    if (flavors.length > 1) {
+      flavorField.classList.remove('is-hidden');
+      const current = state.productFlavors[product.id] || flavors[0];
+      flavorSelect.innerHTML = flavors
+        .map((f) => `<option value="${f}" ${f === current ? 'selected' : ''}>${f}</option>`)
+        .join('');
+    } else {
+      flavorField.classList.add('is-hidden');
+    }
+
+    openOverlay(els.productModal, els.productModal.querySelector('[data-close-modal]'));
+  }
+
+  // ---------- Consulta de Laudos, Rastreio e Políticas ----------
+  function renderBatchResult(code) {
+    const out = document.getElementById('batch-result');
+    if (!out) return;
+    const clean = String(code || '').trim().toUpperCase();
+    const report = BATCH_REPORTS && BATCH_REPORTS[clean];
+    document.querySelectorAll('.batch-chip').forEach((chip) => {
+      chip.classList.toggle('is-active', chip.dataset.batchCode === clean);
+    });
+    if (!report) {
+      out.innerHTML = `Lote <strong>${clean || '-'}</strong> não localizado na base pública ativa. Envie o número impresso na embalagem para <strong>sac@encorpei.com.br</strong>.`;
+      return;
+    }
+    out.innerHTML = `
+      <p><strong>${report.productName}</strong> • Lote <strong>${report.batchCode}</strong></p>
+      <p><strong>Pureza / Doseamento:</strong> ${report.purity}</p>
+      <p><strong>Microbiológico:</strong> ${report.microbiology}</p>
+      <p><strong>Metais pesados:</strong> ${report.heavyMetals}</p>
+      <p><strong>Análise:</strong> ${report.analyzedAt} • ${report.labName}</p>
+    `;
+  }
+
+  function openBatchModal(initialCode) {
+    const code = initialCode || 'ENC-2601-CR';
+    const input = document.getElementById('batch-code-input');
+    if (input) input.value = code;
+    renderBatchResult(code);
+    openOverlay(els.batchModal, input);
+  }
+
+  function openTrackModal() {
+    const result = document.getElementById('track-result');
+    if (result) {
+      result.innerHTML =
+        'Digite o código recebido na confirmação (ex: <strong>ENC-123456</strong>). Pedidos enviados pela loja também recebem rastreamento por e-mail e WhatsApp.';
+    }
+    openOverlay(els.trackModal, document.getElementById('track-code-input'));
+  }
+
+  function openLegalModal(docKey) {
+    const doc = LEGAL_DOCS && LEGAL_DOCS[docKey];
+    if (!doc || !els.legalModal) return;
+    document.getElementById('legal-modal-title').textContent = doc.title;
+    document.getElementById('legal-body').innerHTML = doc.sections
+      .map(
+        (s) => `
+        <section>
+          <h3>${s.heading}</h3>
+          <p>${s.body}</p>
+        </section>
+      `
+      )
+      .join('');
+    openOverlay(els.legalModal, els.legalModal.querySelector('[data-close-modal]'));
+  }
+
+  function bindUtilityModalsEvents() {
+    document.getElementById('pm-batch-link')?.addEventListener('click', (event) => {
+      openBatchModal(event.currentTarget.dataset.batchCode);
+    });
+
+    document.getElementById('pm-add-btn')?.addEventListener('click', () => {
+      const product = PRODUCTS.find((p) => p.id === state.activeProductModalId);
+      if (!product) return;
+      const select = document.getElementById('pm-flavor-select');
+      const flavor =
+        product.flavors && product.flavors.length > 1
+          ? select.value
+          : (product.flavors && product.flavors[0]) || '';
+      state.productFlavors[product.id] = flavor;
+      const mode = state.productModes[product.id] || 'avulsa';
+      const isSub = mode === 'assinatura';
+      const baseLabel = isSub ? 'Assinatura mensal (15% OFF)' : 'Compra avulsa';
+      addToCart({
+        id: product.id,
+        name: product.name,
+        mode,
+        flavor,
+        modeLabel: flavor ? `${flavor} • ${baseLabel}` : baseLabel,
+        price: isSub ? product.subscriptionPrice : product.price,
+        comparePrice: isSub ? product.price : null,
+        freeShipping: false,
+        image: product.image,
+        alt: product.alt,
+      });
+    });
+
+    document.getElementById('batch-search-form')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      renderBatchResult(document.getElementById('batch-code-input')?.value || '');
+    });
+
+    document.getElementById('batch-quick-list')?.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-batch-code]');
+      if (!chip) return;
+      const input = document.getElementById('batch-code-input');
+      if (input) input.value = chip.dataset.batchCode;
+      renderBatchResult(chip.dataset.batchCode);
+    });
+
+    document.getElementById('track-form')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const code = document.getElementById('track-code-input')?.value || '';
+      const out = document.getElementById('track-result');
+      const order = window.EncorpeiService.getLocalOrder(code);
+      if (!out) return;
+      if (!order) {
+        out.innerHTML = `Não encontramos o pedido <strong>${code.toUpperCase()}</strong> neste navegador. Se você comprou em outro dispositivo, verifique o e-mail de confirmação ou fale com <strong>sac@encorpei.com.br</strong>.`;
+        return;
+      }
+      const statusMap = {
+        pending_payment: 'Aguardando confirmação de pagamento',
+        paid: 'Pagamento aprovado',
+        preparing: 'Em separação',
+        shipped: 'Enviado',
+        delivered: 'Entregue',
+      };
+      out.innerHTML = `
+        <p><strong>Pedido:</strong> ${order.order_code}</p>
+        <p><strong>Status:</strong> ${statusMap[order.status] || order.status}</p>
+        <p><strong>Cliente:</strong> ${order.customer_name}</p>
+        <p><strong>Total:</strong> ${formatBRL(order.total)} • ${order.payment_method === 'pix' ? 'PIX (5% OFF)' : `Cartão (${order.installments}x)`}</p>
+        <p><strong>Envio:</strong> ${order.shipping_method} (${order.shipping_address?.city || ''}/${order.shipping_address?.state || ''})</p>
+      `;
+    });
+  }
+
+  // ---------- Checkout 3 Etapas ----------
+  function setCheckoutStep(step) {
+    state.checkoutStep = step;
+    els.checkoutModal?.querySelectorAll('[data-checkout-pane]').forEach((pane) => {
+      pane.classList.toggle('is-hidden', Number(pane.dataset.checkoutPane) !== step);
+    });
+    els.checkoutSteps?.querySelectorAll('[data-step-indicator]').forEach((el) => {
+      const n = Number(el.dataset.stepIndicator);
+      el.classList.toggle('is-active', n === step);
+      el.classList.toggle('is-done', n < step);
+    });
+    if (step === 2) renderShippingOptions();
+    if (step === 3) renderInstallmentsOptions();
+    renderCheckoutSummary();
+  }
+
+  function openCheckoutModal() {
+    if (!els.checkoutModal) return;
+    els.checkoutLayout?.classList.remove('is-hidden');
+    els.checkoutSteps?.classList.remove('is-hidden');
+    els.checkoutSuccess?.classList.add('is-hidden');
+    ['co-err-1', 'co-err-2', 'co-err-3'].forEach((id) => {
+      document.getElementById(id)?.classList.add('is-hidden');
+    });
+    const coCoupon = document.getElementById('co-coupon');
+    if (coCoupon) coCoupon.value = state.appliedCoupon ? state.appliedCoupon.code : '';
+    const coCep = document.getElementById('co-cep');
+    if (coCep) coCep.value = state.cep || '';
+    setCheckoutStep(1);
+    openOverlay(els.checkoutModal, document.getElementById('co-name'));
+  }
+
+  function renderShippingOptions() {
+    const container = document.getElementById('co-shipping-options');
+    if (!container) return;
+    const summary = computeCartSummary();
+    const entries = [
+      { key: 'pac', data: summary.quotes.pac },
+      { key: 'sedex', data: summary.quotes.sedex },
+    ];
+    container.innerHTML = entries
+      .map(
+        ({ key, data }) => `
+        <label class="shipping-option ${state.shippingMethod === key ? 'is-selected' : ''}">
+          <input type="radio" name="shippingMethod" value="${key}" ${state.shippingMethod === key ? 'checked' : ''} />
+          <div class="shipping-option-body">
+            <div>
+              <strong>${data.label}</strong>
+              <span>Prazo estimado: ${data.days}</span>
+            </div>
+            <strong class="tabular-nums">${data.cost === 0 ? 'Grátis' : formatBRL(data.cost)}</strong>
+          </div>
+        </label>
+      `
+      )
+      .join('');
+  }
+
+  function renderInstallmentsOptions() {
+    const select = document.getElementById('co-installments');
+    if (!select) return;
+    const summary = computeCartSummary();
+    const baseTotal = summary.afterCoupon + (summary.shippingCost || 0);
+    const maxN = STORE_CONFIG.maxInstallments || 6;
+    select.innerHTML = Array.from({ length: maxN }, (_, i) => {
+      const n = i + 1;
+      const val = baseTotal / n;
+      return `<option value="${n}">${n}x de ${formatBRL(val)} sem juros</option>`;
+    }).join('');
+  }
+
+  function renderCheckoutSummary() {
+    const list = document.getElementById('co-items-list');
+    if (!list) return;
+    const summary = computeCartSummary();
+    list.innerHTML = state.cart
+      .map(
+        (line) => `
+        <li class="co-item">
+          <div>
+            <strong>${line.quantity}x ${line.name}</strong><br />
+            <span>${line.modeLabel}</span>
+          </div>
+          <strong class="tabular-nums">${formatBRL(line.price * line.quantity)}</strong>
+        </li>
+      `
+      )
+      .join('');
+
+    document.getElementById('co-subtotal').textContent = formatBRL(summary.subtotal);
+    const couponRow = document.getElementById('co-coupon-row');
+    couponRow?.classList.toggle('is-hidden', summary.couponDiscount <= 0.01);
+    document.getElementById('co-coupon-discount').textContent = `- ${formatBRL(summary.couponDiscount)}`;
+
+    const shipEl = document.getElementById('co-shipping-cost');
+    if (shipEl) {
+      shipEl.textContent =
+        summary.shippingCost === null
+          ? 'A calcular'
+          : summary.shippingCost === 0
+            ? 'Grátis'
+            : formatBRL(summary.shippingCost);
+    }
+
+    const pixRow = document.getElementById('co-pix-row');
+    pixRow?.classList.toggle('is-hidden', state.paymentMethod !== 'pix');
+    document.getElementById('co-pix-discount').textContent = `- ${formatBRL(summary.pixDiscount)}`;
+    document.getElementById('co-total').textContent = formatBRL(summary.grandTotal);
+  }
+
+  async function lookupViaCEP(rawCep) {
+    const digits = String(rawCep || '').replace(/\D/g, '');
+    if (digits.length !== 8) return;
+    state.cep = maskCEP(digits);
+    renderShippingOptions();
+    renderCheckoutSummary();
+    try {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 4000);
+      const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`, {
+        signal: controller.signal,
+      });
+      window.clearTimeout(timeout);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.erro) return;
+      if (data.logradouro) document.getElementById('co-street').value = data.logradouro;
+      if (data.bairro) document.getElementById('co-neighborhood').value = data.bairro;
+      if (data.localidade) document.getElementById('co-city').value = data.localidade;
+      if (data.uf) document.getElementById('co-state').value = data.uf;
+    } catch (_err) {
+      // Fallback silencioso para preenchimento manual
+    }
+  }
+
+  function showStepError(step, msg) {
+    const el = document.getElementById(`co-err-${step}`);
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('is-hidden');
+  }
+
+  function clearStepError(step) {
+    document.getElementById(`co-err-${step}`)?.classList.add('is-hidden');
+  }
+
+  function bindCheckoutEvents() {
+    document.getElementById('co-whatsapp')?.addEventListener('input', (e) => {
+      e.target.value = maskBrazilPhone(e.target.value);
+    });
+    document.getElementById('co-cpf')?.addEventListener('input', (e) => {
+      e.target.value = maskCPF(e.target.value);
+    });
+    document.getElementById('co-cep')?.addEventListener('input', (e) => {
+      e.target.value = maskCEP(e.target.value);
+      if (e.target.value.replace(/\D/g, '').length === 8) {
+        lookupViaCEP(e.target.value);
+      }
+    });
+    document.getElementById('co-coupon')?.addEventListener('blur', (e) => {
+      if (!e.target.value.trim()) {
+        state.appliedCoupon = null;
+        renderCart();
+        renderCheckoutSummary();
+        return;
+      }
+      const res = applyCouponCode(e.target.value);
+      if (!res.ok) {
+        showStepError(1, res.message);
+      } else {
+        clearStepError(1);
+        renderCart();
+        renderCheckoutSummary();
+      }
+    });
+
+    document.getElementById('co-next-1')?.addEventListener('click', () => {
+      const name = document.getElementById('co-name').value.trim();
+      const email = document.getElementById('co-email').value.trim();
+      const wa = document.getElementById('co-whatsapp').value.replace(/\D/g, '');
+      const cpf = document.getElementById('co-cpf').value;
+      const couponVal = document.getElementById('co-coupon').value.trim();
+
+      if (name.length < 3) return showStepError(1, 'Informe seu nome completo.');
+      if (!email.includes('@') || !email.includes('.')) return showStepError(1, 'Informe um e-mail válido.');
+      if (wa.length < 10) return showStepError(1, 'Informe um WhatsApp válido com DDD.');
+      if (!isValidCPF(cpf)) return showStepError(1, 'Informe um CPF válido para emissão da nota fiscal.');
+      if (couponVal) {
+        const res = applyCouponCode(couponVal);
+        if (!res.ok) return showStepError(1, res.message);
+      }
+      clearStepError(1);
+      setCheckoutStep(2);
+    });
+
+    document.getElementById('co-next-2')?.addEventListener('click', () => {
+      const cep = document.getElementById('co-cep').value.replace(/\D/g, '');
+      const street = document.getElementById('co-street').value.trim();
+      const number = document.getElementById('co-number').value.trim();
+      const neighborhood = document.getElementById('co-neighborhood').value.trim();
+      const city = document.getElementById('co-city').value.trim();
+      const uf = document.getElementById('co-state').value.trim();
+
+      if (cep.length !== 8) return showStepError(2, 'Informe um CEP válido com 8 dígitos.');
+      if (!street || !number || !neighborhood || !city || uf.length !== 2) {
+        return showStepError(2, 'Preencha endereço completo, número, bairro, cidade e UF.');
+      }
+      state.cep = maskCEP(cep);
+      clearStepError(2);
+      setCheckoutStep(3);
+    });
+
+    els.checkoutModal?.querySelectorAll('[data-co-back]').forEach((btn) => {
+      btn.addEventListener('click', () => setCheckoutStep(Number(btn.dataset.coBack)));
+    });
+
+    document.getElementById('co-shipping-options')?.addEventListener('change', (e) => {
+      if (e.target.name === 'shippingMethod') {
+        state.shippingMethod = e.target.value;
+        renderShippingOptions();
+        renderCheckoutSummary();
+      }
+    });
+
+    els.checkoutModal?.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        state.paymentMethod = radio.value;
+        els.checkoutModal.querySelectorAll('[data-pay-label]').forEach((lbl) => {
+          lbl.classList.toggle('is-selected', lbl.dataset.payLabel === state.paymentMethod);
+        });
+        document
+          .getElementById('co-installments-field')
+          ?.classList.toggle('is-hidden', state.paymentMethod !== 'credit_card');
+        if (state.paymentMethod === 'credit_card') renderInstallmentsOptions();
+        renderCheckoutSummary();
+      });
+    });
+
+    els.checkoutForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submitBtn = document.getElementById('co-submit-btn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Registrando pedido...';
+      }
+
+      const summary = computeCartSummary();
+      const orderCode = `ENC-${Math.floor(100000 + Math.random() * 900000)}`;
+      const installments =
+        state.paymentMethod === 'credit_card'
+          ? Number(document.getElementById('co-installments')?.value || 1)
+          : 1;
+
+      const payload = {
+        orderCode,
+        customerName: document.getElementById('co-name').value.trim(),
+        customerEmail: document.getElementById('co-email').value.trim(),
+        customerCpf: document.getElementById('co-cpf').value.trim(),
+        customerWhatsapp: document.getElementById('co-whatsapp').value.trim(),
+        shippingAddress: {
+          cep: state.cep,
+          street: document.getElementById('co-street').value.trim(),
+          number: document.getElementById('co-number').value.trim(),
+          complement: document.getElementById('co-complement').value.trim(),
+          neighborhood: document.getElementById('co-neighborhood').value.trim(),
+          city: document.getElementById('co-city').value.trim(),
+          state: document.getElementById('co-state').value.trim().toUpperCase(),
+        },
+        shippingMethod: summary.selectedShipping.label,
+        shippingCost: summary.shippingCost || 0,
+        paymentMethod: state.paymentMethod,
+        installments,
+        couponCode: state.appliedCoupon ? state.appliedCoupon.code : null,
+        couponDiscount: summary.couponDiscount,
+        pixDiscount: summary.pixDiscount,
+        items: state.cart,
+        subtotal: summary.subtotal,
+        total: summary.grandTotal,
+      };
+
+      try {
+        await window.EncorpeiService.submitOrder(payload);
+
+        const itemsText = payload.items
+          .map((i) => `• ${i.quantity}x ${i.name} (${i.modeLabel}) - ${formatBRL(i.price * i.quantity)}`)
+          .join('\n');
+        const payLabel =
+          payload.paymentMethod === 'pix'
+            ? `PIX (5% OFF) - ${formatBRL(payload.total)}`
+            : `Cartão ${payload.installments}x de ${formatBRL(payload.total / payload.installments)}`;
+        state.lastOrderSummaryText = `Pedido ${orderCode} — ENCORPEI Suplementos\nCliente: ${payload.customerName}\nE-mail: ${payload.customerEmail}\nWhatsApp: ${payload.customerWhatsapp}\nEndereço: ${payload.shippingAddress.street}, ${payload.shippingAddress.number} - ${payload.shippingAddress.neighborhood}, ${payload.shippingAddress.city}/${payload.shippingAddress.state} (CEP ${payload.shippingAddress.cep})\n\nItens:\n${itemsText}\n\nFrete: ${payload.shippingMethod} (${payload.shippingCost === 0 ? 'Grátis' : formatBRL(payload.shippingCost)})\nPagamento: ${payLabel}`;
+
+        document.getElementById('co-order-code').textContent = orderCode;
+        document.getElementById('co-success-text').textContent = `Obrigado, ${payload.customerName}! Seu pedido no valor de ${formatBRL(payload.total)} foi registrado com previsão de entrega de ${summary.selectedShipping.days}.`;
+
+        const pixBox = document.getElementById('co-pix-box');
+        if (payload.paymentMethod === 'pix' && pixBox) {
+          pixBox.classList.remove('is-hidden');
+          pixBox.innerHTML = STORE_CONFIG.pixKey
+            ? `<strong>Chave PIX (${STORE_CONFIG.pixReceiverName}):</strong> ${STORE_CONFIG.pixKey}<br />Valor com 5% OFF: <strong>${formatBRL(payload.total)}</strong>`
+            : `<strong>Pagamento via PIX (5% OFF aplicado):</strong> ${formatBRL(payload.total)}. Nossa equipe confirmará seu pedido e enviará a chave/QR Code oficial por e-mail e WhatsApp.`;
+        } else {
+          pixBox?.classList.add('is-hidden');
+        }
+
+        const waLink = document.getElementById('co-whatsapp-link');
+        if (waLink && STORE_CONFIG.whatsappNumber) {
+          waLink.href = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(state.lastOrderSummaryText)}`;
+          waLink.classList.remove('is-hidden');
+        } else {
+          waLink?.classList.add('is-hidden');
+        }
+
+        state.cart = [];
+        state.appliedCoupon = null;
+        if (els.cartCouponInput) els.cartCouponInput.value = '';
+        if (els.cartCouponFeedback) els.cartCouponFeedback.classList.add('is-hidden');
+        saveCart();
+        renderCart();
+        els.checkoutLayout?.classList.add('is-hidden');
+        els.checkoutSteps?.classList.add('is-hidden');
+        els.checkoutSuccess?.classList.remove('is-hidden');
+      } catch (_err) {
+        showStepError(3, 'Não foi possível registrar seu pedido agora. Tente novamente.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Confirmar pedido';
+        }
+      }
+    });
+
+    document.getElementById('co-copy-summary')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(state.lastOrderSummaryText);
+        showToast('Resumo do pedido copiado!');
+      } catch (_err) {
+        showToast('Copie o código do pedido exibido acima.');
+      }
+    });
   }
 
   // ---------- Roda Orbital Interativa 360° ----------

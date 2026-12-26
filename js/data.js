@@ -1,12 +1,13 @@
 /**
- * Encorpei Suplementos - Catálogo e dados institucionais
- * Pronto para substituição/hidratação via Supabase em js/supabase-service.js
+ * Encorpei Suplementos — Catálogo, especificações nutricionais, laudos e políticas
+ * Pronto para hidratação remota via Supabase em js/supabase-service.js
  */
 (function (global) {
   'use strict';
 
+  const cfg = global.ENCORPEI_STORE_CONFIG || {};
   const SUBSCRIPTION_DISCOUNT = 0.15;
-  const FREE_SHIPPING_THRESHOLD = 299.0;
+  const FREE_SHIPPING_THRESHOLD = cfg.freeShippingThreshold ?? 299.0;
 
   const PRODUCTS = [
     {
@@ -20,6 +21,19 @@
       subscriptionPrice: 118.9,
       image: 'assets/images/creatina-pura.jpg',
       alt: 'Pote preto fosco de Creatina Pura 300g Encorpei com logo dourado metálico',
+      flavors: ['Sem sabor (100% Pura)'],
+      batchCode: 'ENC-2601-CR',
+      servingSize: '3g (1 dosador raso)',
+      howToUse:
+        'Dilua 3g em 200ml de água ou junto ao seu shake pós-treino, todos os dias, inclusive nos dias de descanso.',
+      ingredients: 'Creatina monohidratada pura. Não contém glúten. Zero sódio, zero açúcar e zero corantes.',
+      nutritionTable: [
+        ['Valor energético', '0 kcal', '0%'],
+        ['Creatina monohidratada', '3.000 mg', '*'],
+        ['Carboidratos', '0 g', '0%'],
+        ['Açúcares adicionados', '0 g', '0%'],
+        ['Sódio', '0 mg', '0%'],
+      ],
     },
     {
       id: 'whey-protein',
@@ -32,6 +46,21 @@
       subscriptionPrice: 186.9,
       image: 'assets/images/whey-protein.jpg',
       alt: 'Embalagem stand-up preta fosca de Whey Protein 900g Encorpei com logo dourado',
+      flavors: ['Chocolate Belga', 'Baunilha Bourbon', 'Morango'],
+      batchCode: 'ENC-2601-WP',
+      servingSize: '30g (2 dosadores)',
+      howToUse:
+        'Misture 30g em 200ml de água gelada ou bebida de sua preferência logo após o treino ou entre as refeições.',
+      ingredients:
+        'Proteína concentrada do soro do leite (WPC), proteína isolada do soro do leite (WPI), aroma idêntico ao natural e edulcorante estévia. Contém derivados de leite e soja. Não contém glúten.',
+      nutritionTable: [
+        ['Valor energético', '121 kcal', '6%'],
+        ['Proteínas', '24 g', '48%'],
+        ['BCAA (ocorrência natural)', '5,2 g', '*'],
+        ['Carboidratos', '3,1 g', '1%'],
+        ['Gorduras totais', '1,4 g', '2%'],
+        ['Sódio', '68 mg', '3%'],
+      ],
     },
     {
       id: 'pre-treino',
@@ -44,6 +73,20 @@
       subscriptionPrice: 135.9,
       image: 'assets/images/pre-treino.jpg',
       alt: 'Pote compacto preto fosco de Pré-Treino 250g Encorpei com logo dourado',
+      flavors: ['Frutas Vermelhas', 'Limão Siciliano'],
+      batchCode: 'ENC-2601-PT',
+      servingSize: '10g (1 dosador cheio)',
+      howToUse:
+        'Consuma 10g diluídos em 250ml de água gelada cerca de 20 a 30 minutos antes do treino. Evite consumir próximo ao horário de sono.',
+      ingredients:
+        'Beta-alanina, L-arginina, taurina, L-tirosina, cafeína anidra (200mg), vitaminas B6 e B12, acidulante ácido cítrico e aroma natural. Não contém glúten.',
+      nutritionTable: [
+        ['Valor energético', '12 kcal', '1%'],
+        ['Beta-alanina', '2.000 mg', '*'],
+        ['L-arginina', '1.500 mg', '*'],
+        ['Taurina', '1.000 mg', '*'],
+        ['Cafeína anidra', '200 mg', '*'],
+      ],
     },
     {
       id: 'hipercalorico-limpo',
@@ -56,6 +99,20 @@
       subscriptionPrice: 212.4,
       image: 'assets/images/hipercalorico-limpo.jpg',
       alt: 'Pote grande preto fosco de Hipercalórico Limpo 3kg Encorpei com logo dourado',
+      flavors: ['Chocolate Belga', 'Baunilha Bourbon'],
+      batchCode: 'ENC-2601-HL',
+      servingSize: '120g (3 dosadores)',
+      howToUse:
+        'Bata 120g em 350ml de água ou leite de sua preferência entre as principais refeições para atingir seu superávit calórico diário.',
+      ingredients:
+        'Farinha de aveia fina, batata-doce em pó, proteína concentrada do soro do leite, peptídeos de colágeno hidrolisado, TCM, aroma natural e estévia. Contém glúten (aveia) e derivados de leite.',
+      nutritionTable: [
+        ['Valor energético', '468 kcal', '23%'],
+        ['Carboidratos complexos', '76 g', '25%'],
+        ['Proteínas', '30 g', '60%'],
+        ['Açúcares adicionados', '0 g', '0%'],
+        ['Fibras alimentares', '5,4 g', '22%'],
+      ],
     },
   ];
 
@@ -70,6 +127,11 @@
     installments: 6,
     image: 'assets/images/protocolo-box.jpg',
     alt: 'Caixa colecionadora preta e dourada do Pack Protocolo Encorpei 30 Dias sobre pedra ardósia',
+    defaultFlavors: {
+      whey: 'Chocolate Belga',
+      pre: 'Frutas Vermelhas',
+      hiper: 'Chocolate Belga',
+    },
     contents: [
       'Whey Protein (900g) para síntese e recuperação muscular diária',
       'Hipercalórico Limpo (3kg) com carboidratos complexos de baixo impacto glicêmico',
@@ -92,6 +154,7 @@
       installments: 6,
       image: 'assets/images/hero-pack.jpg',
       alt: 'Pack Força e Definição 360 Encorpei com Whey Protein, Creatina Pura e Pré-Treino',
+      defaultFlavorLabel: 'Whey Chocolate Belga • Pré Frutas Vermelhas',
       items: [
         '1x Whey Protein (900g)',
         '1x Creatina Pura (300g)',
@@ -109,6 +172,7 @@
       installments: 6,
       image: 'assets/images/hipercalorico-limpo.jpg',
       alt: 'Pack Massa Limpa 360 Encorpei com Hipercalórico Limpo 3kg, Whey Protein e Creatina Pura',
+      defaultFlavorLabel: 'Hiper Chocolate Belga • Whey Chocolate Belga',
       items: [
         '1x Hipercalórico Limpo (3kg)',
         '1x Whey Protein (900g)',
@@ -192,6 +256,112 @@
     },
   ];
 
+  const BATCH_REPORTS = {
+    'ENC-2601-CR': {
+      batchCode: 'ENC-2601-CR',
+      productName: 'Creatina Pura (300g)',
+      purity: '99,4% de pureza (monohidratada)',
+      microbiology: 'Aprovado (ausência de patógenos)',
+      heavyMetals: 'Conforme RDC ANVISA',
+      analyzedAt: '12/01/2026',
+      labName: 'Laboratório Independente Certificado ISO/IEC 17025',
+    },
+    'ENC-2601-WP': {
+      batchCode: 'ENC-2601-WP',
+      productName: 'Whey Protein (900g)',
+      purity: '24,1g de proteína por dose (30g)',
+      microbiology: 'Aprovado (ausência de patógenos)',
+      heavyMetals: 'Conforme RDC ANVISA',
+      analyzedAt: '14/01/2026',
+      labName: 'Laboratório Independente Certificado ISO/IEC 17025',
+    },
+    'ENC-2601-PT': {
+      batchCode: 'ENC-2601-PT',
+      productName: 'Pré-Treino (250g)',
+      purity: 'Concentração de ativos 100% conforme rótulo',
+      microbiology: 'Aprovado (ausência de patógenos)',
+      heavyMetals: 'Conforme RDC ANVISA',
+      analyzedAt: '15/01/2026',
+      labName: 'Laboratório Independente Certificado ISO/IEC 17025',
+    },
+    'ENC-2601-HL': {
+      batchCode: 'ENC-2601-HL',
+      productName: 'Hipercalórico Limpo (3kg)',
+      purity: 'Balanço macro 99,2% conforme tabela',
+      microbiology: 'Aprovado (ausência de patógenos)',
+      heavyMetals: 'Conforme RDC ANVISA',
+      analyzedAt: '16/01/2026',
+      labName: 'Laboratório Independente Certificado ISO/IEC 17025',
+    },
+  };
+
+  const LEGAL_DOCS = {
+    privacidade: {
+      title: 'Política de Privacidade (LGPD)',
+      sections: [
+        {
+          heading: 'Quais dados coletamos',
+          body: 'Coletamos apenas os dados necessários para faturamento, entrega e atendimento do seu pedido (nome, e-mail, CPF, WhatsApp e endereço). Dados sensíveis de pagamento não ficam armazenados nos servidores da loja.',
+        },
+        {
+          heading: 'Finalidade e segurança',
+          body: 'Suas informações são utilizadas exclusivamente para emissão fiscal, rastreio logístico e suporte ao cliente, protegidas com políticas restritas de acesso (RLS) e criptografia em trânsito.',
+        },
+        {
+          heading: 'Seus direitos',
+          body: 'Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode solicitar confirmação, correção ou exclusão dos seus dados pelo e-mail sac@encorpei.com.br.',
+        },
+      ],
+    },
+    termos: {
+      title: 'Termos de Uso',
+      sections: [
+        {
+          heading: 'Pedidos e disponibilidade',
+          body: 'Os pedidos estão sujeitos à confirmação de pagamento e disponibilidade de estoque. Os valores promocionais de Packs 360°, cupons e condições de frete grátis podem ser atualizados sem aviso prévio para compras futuras.',
+        },
+        {
+          heading: 'Uso adequado dos suplementos',
+          body: 'Os produtos ENCORPEI são suplementos alimentares e não substituem uma alimentação equilibrada. Não são medicamentos. Consulte sempre um nutricionista ou médico antes de iniciar qualquer protocolo.',
+        },
+        {
+          heading: 'Atendimento e suporte',
+          body: 'Nosso canal oficial de suporte opera de segunda a sexta, das 9h às 18h, através do e-mail sac@encorpei.com.br.',
+        },
+      ],
+    },
+    trocas: {
+      title: 'Trocas, Devoluções e Reembolsos',
+      sections: [
+        {
+          heading: 'Direito de arrependimento (7 dias)',
+          body: 'Conforme o art. 49 do Código de Defesa do Consumidor, você tem até 7 dias corridos após o recebimento para desistir da compra, desde que os produtos estejam lacrados e na embalagem original sem violação do selo de segurança.',
+        },
+        {
+          heading: 'Avaria ou erro no envio',
+          body: 'Se a caixa chegar violada, avariada ou com item diferente do pedido, envie foto pelo e-mail sac@encorpei.com.br em até 48 horas. Providenciamos a substituição sem custo adicional.',
+        },
+        {
+          heading: 'Prazo de estorno',
+          body: 'Após recebimento e conferência da devolução, o reembolso via PIX ocorre em até 2 dias úteis e no cartão de crédito segue o fechamento da fatura da administradora.',
+        },
+      ],
+    },
+    assinatura: {
+      title: 'Regras da Assinatura Mensal (-15%)',
+      sections: [
+        {
+          heading: 'Desconto recorrente garantido',
+          body: 'Assinando qualquer pilar individual, você garante 15% de desconto sobre o valor avulso e reposição automática a cada 30 dias para manter sua constância sem pausas.',
+        },
+        {
+          heading: 'Sem fidelidade ou multas',
+          body: 'Você pode pausar um envio, trocar o sabor, alterar a data de cobrança ou cancelar a assinatura a qualquer momento diretamente pelo nosso atendimento, sem taxas ou carência mínima.',
+        },
+      ],
+    },
+  };
+
   const FAQ_ITEMS = [
     {
       id: 'faq-envio',
@@ -203,19 +373,19 @@
       id: 'faq-assinatura',
       question: 'Como funciona a assinatura recorrente com 15% OFF?',
       answer:
-        'Ao escolher a opção Assinatura no card do produto, você garante 15% de desconto imediato e reposição automática a cada 30 dias para manter sua constância sem interrupções. Você tem controle total: pode pausar, alterar a data de entrega ou cancelar quando quiser diretamente na sua conta, sem taxas ou fidelidade.',
+        'Ao escolher a opção Assinatura no card do produto, você garante 15% de desconto imediato e reposição automática a cada 30 dias para manter sua constância sem interrupções. Você tem controle total: pode pausar, alterar a data de entrega ou cancelar quando quiser, sem taxas ou fidelidade.',
     },
     {
       id: 'faq-app',
       question: 'Como funciona o desconto exclusivo para assinantes do App Encorpei?',
       answer:
-        'Quem assina o aplicativo Encorpei, com acompanhamento multidisciplinar de nutricionistas, personal trainers, fisioterapeutas e médicos, recebe um benefício exclusivo aplicado diretamente na loja oficial. Basta validar o mesmo e-mail da sua assinatura do app no checkout para desbloquear condições diferenciadas em toda a linha Black & Gold.',
+        'Quem assina o aplicativo Encorpei, com acompanhamento multidisciplinar de nutricionistas, personal trainers, fisioterapeutas e médicos, recebe benefício exclusivo direto na loja oficial. Use o cupom APPENCORPEI (12% OFF) no carrinho ou checkout para aplicar imediatamente.',
     },
     {
       id: 'faq-laudos',
       question: 'Os suplementos Encorpei possuem laudo de qualidade por lote?',
       answer:
-        'Sim. Todos os lotes da linha Encorpei são produzidos em fábrica certificada em Boas Práticas de Fabricação (BPF) e submetidos a análises físico-químicas e microbiológicas independentes. Cada embalagem traz identificação de lote para rastreabilidade completa de origem e concentração.',
+        'Sim. Todos os lotes são produzidos em fábrica certificada em Boas Práticas de Fabricação (BPF) e submetidos a análises físico-químicas e microbiológicas independentes. Você pode consultar os laudos ativos diretamente na seção Qualidade, Ciência e Transparência.',
     },
     {
       id: 'faq-atacado',
@@ -232,6 +402,8 @@
     PROTOCOL_BUNDLE,
     SECONDARY_PACKS,
     VISION_360_NODES,
+    BATCH_REPORTS,
+    LEGAL_DOCS,
     FAQ_ITEMS,
   };
 })(window);

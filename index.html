@@ -9,6 +9,16 @@
       content="Suplementação formulada para ganho de massa limpo, força real e constância — integrada ao ecossistema de saúde Encorpei. Creatina Pura, Whey Protein, Hipercalórico Limpo, Pré-Treino e Protocolo 30 Dias."
     />
     <meta name="theme-color" content="#050507" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="ENCORPEI Suplementos" />
+    <meta property="og:title" content="ENCORPEI Suplementos — Seja o CEO do seu corpo. Comande o 360°." />
+    <meta
+      property="og:description"
+      content="Packs completos Black & Gold com Creatina Pura, Whey Protein, Pré-Treino e Hipercalórico Limpo — integrados ao ecossistema clínico Encorpei."
+    />
+    <meta property="og:image" content="https://encorpei-suplementos.vercel.app/assets/images/hero-pack.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="icon"
       type="image/svg+xml"
@@ -358,6 +368,31 @@
               <ul class="protocol-list" id="protocol-contents">
                 <!-- Preenchido via js/app.js -->
               </ul>
+
+              <div class="pack-flavor-config" aria-label="Escolha os sabores do Pack Protocolo 360">
+                <div class="pack-flavor-field">
+                  <label for="bundle-flavor-whey">Whey Protein</label>
+                  <select id="bundle-flavor-whey">
+                    <option value="Chocolate Belga">Chocolate Belga</option>
+                    <option value="Baunilha Bourbon">Baunilha Bourbon</option>
+                    <option value="Morango">Morango</option>
+                  </select>
+                </div>
+                <div class="pack-flavor-field">
+                  <label for="bundle-flavor-pre">Pré-Treino</label>
+                  <select id="bundle-flavor-pre">
+                    <option value="Frutas Vermelhas">Frutas Vermelhas</option>
+                    <option value="Limão Siciliano">Limão Siciliano</option>
+                  </select>
+                </div>
+                <div class="pack-flavor-field">
+                  <label for="bundle-flavor-hiper">Hipercalórico</label>
+                  <select id="bundle-flavor-hiper">
+                    <option value="Chocolate Belga">Chocolate Belga</option>
+                    <option value="Baunilha Bourbon">Baunilha Bourbon</option>
+                  </select>
+                </div>
+              </div>
 
               <div class="protocol-pricing">
                 <p class="protocol-compare tabular-nums">
@@ -715,6 +750,12 @@
               <p>Dosagens validadas pela literatura científica e revisadas junto à equipe multidisciplinar do ecossistema Encorpei.</p>
             </article>
           </div>
+
+          <div class="quality-action reveal">
+            <button type="button" class="btn btn-outline-gold btn-lg" data-open-batch>
+              Consultar laudo por lote
+            </button>
+          </div>
         </div>
       </section>
 
@@ -784,11 +825,12 @@
           <div class="footer-col">
             <h3>Políticas</h3>
             <ul>
-              <li><a href="#faq">Envios e prazos</a></li>
-              <li><a href="#faq">Trocas e devoluções</a></li>
-              <li><a href="#faq">Regras da assinatura</a></li>
-              <li><a href="#faq">Política de privacidade</a></li>
-              <li><a href="#faq">Termos de uso</a></li>
+              <li><button type="button" class="footer-link-btn" data-open-track>Acompanhar pedido</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-batch>Consultar laudo por lote</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-legal="trocas">Trocas e devoluções</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-legal="assinatura">Regras da assinatura</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-legal="privacidade">Política de privacidade (LGPD)</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-legal="termos">Termos de uso</button></li>
             </ul>
           </div>
 
@@ -869,20 +911,400 @@
       </div>
 
       <div class="cart-footer is-hidden" id="cart-footer">
+        <div class="cart-tools">
+          <form class="cart-tool-row" id="cart-coupon-form" novalidate>
+            <input
+              id="cart-coupon-input"
+              type="text"
+              placeholder="Cupom (ex: CEO360)"
+              autocomplete="off"
+              aria-label="Código de cupom"
+            />
+            <button type="submit" class="btn btn-outline-gold btn-sm">Aplicar</button>
+          </form>
+          <p class="cart-tool-feedback is-hidden" id="cart-coupon-feedback" role="status"></p>
+
+          <form class="cart-tool-row" id="cart-cep-form" novalidate>
+            <input
+              id="cart-cep-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="9"
+              placeholder="Calcular frete (CEP)"
+              aria-label="CEP para cálculo de frete"
+            />
+            <button type="submit" class="btn btn-outline-gold btn-sm">Calcular</button>
+          </form>
+          <p class="cart-tool-feedback is-hidden" id="cart-cep-feedback" role="status"></p>
+        </div>
+
         <div class="cart-summary-row cart-summary-row--savings is-hidden" id="cart-savings-row">
           <span>Economia aplicada</span>
           <span class="tabular-nums" id="cart-savings">- R$ 0,00</span>
+        </div>
+        <div class="cart-summary-row cart-summary-row--savings is-hidden" id="cart-coupon-row">
+          <span id="cart-coupon-label">Cupom aplicado</span>
+          <span class="tabular-nums" id="cart-coupon-amount">- R$ 0,00</span>
         </div>
         <div class="cart-summary-row cart-summary-row--total">
           <span>Subtotal</span>
           <span class="tabular-nums" id="cart-subtotal">R$ 0,00</span>
         </div>
-        <p class="checkout-feedback is-hidden" id="checkout-feedback" role="status"></p>
         <button type="button" class="btn btn-gold btn-lg" id="checkout-btn">
-          Finalizar pedido
+          Ir para o checkout seguro
         </button>
       </div>
     </aside>
+
+    <!-- Modal Checkout 3 Etapas -->
+    <div
+      class="modal-overlay"
+      id="checkout-modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="checkout-modal-title"
+    >
+      <div class="modal-dialog modal-dialog--wide">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="checkout-modal-title">Checkout seguro Encorpei</h2>
+            <p class="modal-subtitle">Seus dados ficam protegidos conforme a LGPD.</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Fechar checkout">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <ol class="checkout-steps" id="checkout-steps" aria-label="Etapas do pedido">
+          <li class="checkout-step is-active" data-step-indicator="1">
+            <span class="step-num tabular-nums">1</span><span>Dados</span>
+          </li>
+          <li class="checkout-step" data-step-indicator="2">
+            <span class="step-num tabular-nums">2</span><span>Entrega</span>
+          </li>
+          <li class="checkout-step" data-step-indicator="3">
+            <span class="step-num tabular-nums">3</span><span>Pagamento</span>
+          </li>
+        </ol>
+
+        <div class="checkout-layout" id="checkout-layout">
+          <form class="checkout-form" id="checkout-form" novalidate>
+            <!-- Etapa 1: Dados pessoais -->
+            <div class="checkout-pane" data-checkout-pane="1">
+              <div class="field">
+                <label for="co-name">Nome completo</label>
+                <input id="co-name" name="name" type="text" placeholder="Seu nome completo" required autocomplete="name" />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="co-email">E-mail</label>
+                  <input id="co-email" name="email" type="email" placeholder="voce@email.com" required autocomplete="email" />
+                </div>
+                <div class="field">
+                  <label for="co-whatsapp">WhatsApp</label>
+                  <input id="co-whatsapp" name="whatsapp" type="tel" placeholder="(11) 99999-9999" required inputmode="tel" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="co-cpf">CPF (para nota fiscal)</label>
+                  <input id="co-cpf" name="cpf" type="text" placeholder="000.000.000-00" required maxlength="14" inputmode="numeric" />
+                </div>
+                <div class="field">
+                  <label for="co-coupon">Cupom (opcional)</label>
+                  <input id="co-coupon" name="coupon" type="text" placeholder="Ex: CEO360 ou APPENCORPEI" autocomplete="off" />
+                </div>
+              </div>
+              <p class="form-error is-hidden" id="co-err-1" role="alert"></p>
+              <div class="checkout-actions">
+                <button type="button" class="btn btn-gold btn-lg" id="co-next-1">Continuar para entrega</button>
+              </div>
+            </div>
+
+            <!-- Etapa 2: Entrega (ViaCEP) -->
+            <div class="checkout-pane is-hidden" data-checkout-pane="2">
+              <div class="field-row">
+                <div class="field">
+                  <label for="co-cep">CEP</label>
+                  <input id="co-cep" name="cep" type="text" placeholder="00000-000" required maxlength="9" inputmode="numeric" />
+                </div>
+                <div class="field">
+                  <label for="co-number">Número</label>
+                  <input id="co-number" name="number" type="text" placeholder="Ex: 120" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="co-street">Endereço</label>
+                <input id="co-street" name="street" type="text" placeholder="Rua, Avenida..." required />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="co-neighborhood">Bairro</label>
+                  <input id="co-neighborhood" name="neighborhood" type="text" placeholder="Seu bairro" required />
+                </div>
+                <div class="field">
+                  <label for="co-complement">Complemento (opcional)</label>
+                  <input id="co-complement" name="complement" type="text" placeholder="Apto, bloco..." />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="co-city">Cidade</label>
+                  <input id="co-city" name="city" type="text" placeholder="Cidade" required />
+                </div>
+                <div class="field">
+                  <label for="co-state">UF</label>
+                  <input id="co-state" name="state" type="text" placeholder="SP" maxlength="2" required />
+                </div>
+              </div>
+              <div class="shipping-options" id="co-shipping-options" role="radiogroup" aria-label="Opções de envio">
+                <!-- Preenchido via js/app.js -->
+              </div>
+              <p class="form-error is-hidden" id="co-err-2" role="alert"></p>
+              <div class="checkout-actions checkout-actions--split">
+                <button type="button" class="btn btn-outline-gold" data-co-back="1">Voltar</button>
+                <button type="button" class="btn btn-gold btn-lg" id="co-next-2">Continuar para pagamento</button>
+              </div>
+            </div>
+
+            <!-- Etapa 3: Pagamento -->
+            <div class="checkout-pane is-hidden" data-checkout-pane="3">
+              <div class="payment-options" role="radiogroup" aria-label="Forma de pagamento">
+                <label class="payment-card is-selected" data-pay-label="pix">
+                  <input type="radio" name="paymentMethod" value="pix" checked />
+                  <div>
+                    <strong>PIX • 5% OFF adicional</strong>
+                    <span class="payment-sub">Aprovação imediata e desconto extra aplicado no total.</span>
+                  </div>
+                </label>
+                <label class="payment-card" data-pay-label="credit_card">
+                  <input type="radio" name="paymentMethod" value="credit_card" />
+                  <div>
+                    <strong>Cartão de Crédito • até 6x sem juros</strong>
+                    <span class="payment-sub">Pagamento seguro processado via gateway certificado após confirmação do pedido.</span>
+                  </div>
+                </label>
+              </div>
+
+              <div class="field is-hidden" id="co-installments-field">
+                <label for="co-installments">Parcelamento</label>
+                <select id="co-installments" name="installments"></select>
+              </div>
+
+              <p class="payment-note">
+                Para segurança dos seus dados, não coletamos número de cartão nesta etapa. Ao confirmar, seu pedido é registrado com código único para finalização segura do pagamento.
+              </p>
+
+              <p class="form-error is-hidden" id="co-err-3" role="alert"></p>
+              <div class="checkout-actions checkout-actions--split">
+                <button type="button" class="btn btn-outline-gold" data-co-back="2">Voltar</button>
+                <button type="submit" class="btn btn-gold btn-lg" id="co-submit-btn">Confirmar pedido</button>
+              </div>
+            </div>
+          </form>
+
+          <aside class="checkout-summary" aria-label="Resumo do pedido">
+            <h3>Resumo do pedido</h3>
+            <ul class="co-items-list" id="co-items-list"></ul>
+            <div class="co-summary-lines">
+              <div class="cart-summary-row">
+                <span>Subtotal</span>
+                <span class="tabular-nums" id="co-subtotal">R$ 0,00</span>
+              </div>
+              <div class="cart-summary-row cart-summary-row--savings is-hidden" id="co-coupon-row">
+                <span>Cupom</span>
+                <span class="tabular-nums" id="co-coupon-discount">- R$ 0,00</span>
+              </div>
+              <div class="cart-summary-row">
+                <span>Frete</span>
+                <span class="tabular-nums" id="co-shipping-cost">A calcular</span>
+              </div>
+              <div class="cart-summary-row cart-summary-row--savings is-hidden" id="co-pix-row">
+                <span>Desconto PIX (5%)</span>
+                <span class="tabular-nums" id="co-pix-discount">- R$ 0,00</span>
+              </div>
+              <div class="cart-summary-row cart-summary-row--total">
+                <span>Total</span>
+                <span class="tabular-nums" id="co-total">R$ 0,00</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="modal-success is-hidden" id="checkout-success" role="status">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.8" />
+            <path d="M15.5 24.5l6 6 11.5-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <h3>Pedido registrado com sucesso</h3>
+          <p class="order-code-pill tabular-nums" id="co-order-code">ENC-000000</p>
+          <p id="co-success-text"></p>
+          <div class="order-pix-box is-hidden" id="co-pix-box"></div>
+          <div class="checkout-success-actions">
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold is-hidden" id="co-whatsapp-link">
+              Finalizar no WhatsApp
+            </a>
+            <button type="button" class="btn btn-outline-gold" id="co-copy-summary">Copiar resumo do pedido</button>
+            <button type="button" class="btn btn-outline-gold" data-close-modal>Voltar para a loja</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Detalhes do Produto & Tabela Nutricional -->
+    <div
+      class="modal-overlay"
+      id="product-modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pm-title"
+    >
+      <div class="modal-dialog modal-dialog--product">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="pm-title">Detalhes do produto</h2>
+            <p class="modal-subtitle" id="pm-meta"></p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Fechar detalhes">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="pm-body">
+          <div class="pm-top">
+            <img id="pm-img" class="pm-img" src="assets/images/creatina-pura.jpg" alt="" width="160" height="160" />
+            <div>
+              <p class="pm-desc" id="pm-desc"></p>
+              <p class="pm-serving"><strong>Porção:</strong> <span id="pm-serving"></span></p>
+              <p class="pm-batch"><strong>Lote ativo:</strong> <button type="button" class="text-link-gold" id="pm-batch-link"></button></p>
+            </div>
+          </div>
+
+          <h3 class="pm-section-title">Tabela nutricional</h3>
+          <table class="nutrition-table" id="pm-nutrition-table">
+            <thead>
+              <tr>
+                <th>Componente</th>
+                <th>Por dose</th>
+                <th>%VD*</th>
+              </tr>
+            </thead>
+            <tbody id="pm-nutrition-body"></tbody>
+          </table>
+
+          <h3 class="pm-section-title">Ingredientes</h3>
+          <p class="pm-text" id="pm-ingredients"></p>
+
+          <h3 class="pm-section-title">Como usar</h3>
+          <p class="pm-text" id="pm-how"></p>
+
+          <div class="pm-actions">
+            <div class="field" id="pm-flavor-field">
+              <label for="pm-flavor-select">Sabor</label>
+              <select id="pm-flavor-select"></select>
+            </div>
+            <button type="button" class="btn btn-gold btn-lg" id="pm-add-btn">Adicionar ao carrinho</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Consulta de Laudo por Lote -->
+    <div
+      class="modal-overlay"
+      id="batch-modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="batch-modal-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="batch-modal-title">Consulta de laudo por lote</h2>
+            <p class="modal-subtitle">Verifique pureza, análise microbiológica e rastreabilidade dos lotes ativos.</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Fechar laudos">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <form class="cart-tool-row" id="batch-search-form">
+          <input id="batch-code-input" type="text" placeholder="Ex: ENC-2601-CR" aria-label="Código do lote" />
+          <button type="submit" class="btn btn-gold btn-sm">Consultar</button>
+        </form>
+
+        <div class="batch-chips" id="batch-quick-list" aria-label="Lotes ativos">
+          <button type="button" class="batch-chip" data-batch-code="ENC-2601-CR">ENC-2601-CR</button>
+          <button type="button" class="batch-chip" data-batch-code="ENC-2601-WP">ENC-2601-WP</button>
+          <button type="button" class="batch-chip" data-batch-code="ENC-2601-PT">ENC-2601-PT</button>
+          <button type="button" class="batch-chip" data-batch-code="ENC-2601-HL">ENC-2601-HL</button>
+        </div>
+
+        <div class="batch-result" id="batch-result" role="status"></div>
+      </div>
+    </div>
+
+    <!-- Modal Acompanhar Pedido -->
+    <div
+      class="modal-overlay"
+      id="track-modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="track-modal-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="track-modal-title">Acompanhar pedido</h2>
+            <p class="modal-subtitle">Informe o código do seu pedido (ex: ENC-123456) para consultar o status.</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Fechar rastreio">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <form class="cart-tool-row" id="track-form">
+          <input id="track-code-input" type="text" placeholder="ENC-000000" required aria-label="Código do pedido" />
+          <button type="submit" class="btn btn-gold btn-sm">Buscar</button>
+        </form>
+
+        <div class="track-result" id="track-result" role="status"></div>
+      </div>
+    </div>
+
+    <!-- Modal Políticas Legais & LGPD -->
+    <div
+      class="modal-overlay"
+      id="legal-modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="legal-modal-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 class="modal-title" id="legal-modal-title">Política</h2>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Fechar política">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="legal-body" id="legal-body"></div>
+      </div>
+    </div>
 
     <!-- Modal B2B: Tabela de Atacado -->
     <div
@@ -1030,6 +1452,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <!-- Scripts -->
+    <script src="js/store-config.js"></script>
     <script src="js/data.js"></script>
     <script src="js/supabase-service.js"></script>
     <script src="js/app.js"></script>

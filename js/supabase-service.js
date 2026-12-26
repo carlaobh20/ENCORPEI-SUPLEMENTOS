@@ -1,11 +1,11 @@
 /**
- * Encorpei Suplementos - Camada de integração Supabase
+ * Encorpei Suplementos — Camada de integração Supabase
  *
  * Projeto configurado: https://gypspwqzimanckmszncn.supabase.co
  *
- * Para ativar o envio remoto:
- * 1. Execute supabase/migrations/20261225221500_init_encorpei.sql no SQL Editor do projeto.
- * 2. Preencha publishableKey abaixo (formato sb_publishable_...) ou defina
+ * Para ativar a persistência remota:
+ * 1. Execute as migrations em supabase/migrations/ no SQL Editor do projeto.
+ * 2. Preencha publishableKey abaixo (formato sb_publishable_...) ou exponha
  *    window.ENCORPEI_ENV = { SUPABASE_PUBLISHABLE_KEY: '...' } antes deste script.
  *    NUNCA coloque service_role ou sb_secret_* no frontend.
  */
@@ -29,7 +29,6 @@
       apikey: key,
       Prefer: 'return=minimal',
     };
-    // Chaves legadas (JWT anon) também exigem Authorization Bearer; chaves sb_publishable_* são traduzidas pelo gateway.
     if (!key.startsWith('sb_')) {
       headers.Authorization = `Bearer ${key}`;
     }
@@ -41,7 +40,7 @@
       const existing = JSON.parse(global.localStorage.getItem(storageKey) || '[]');
       existing.unshift({
         ...record,
-        created_at: new Date().toISOString(),
+        created_at: record.created_at || new Date().toISOString(),
         source: 'landing_page',
       });
       global.localStorage.setItem(storageKey, JSON.stringify(existing.slice(0, 50)));
@@ -115,11 +114,60 @@
     return { ok: true, mode: 'local' };
   }
 
+  async function submitOrder(orderPayload) {
+    const dbRecord = {
+      order_code: orderPayload.orderCode,
+      customer_name: orderPayload.customerName,
+      customer_email: orderPayload.customerEmail,
+      customer_cpf: orderPayload.customerCpf,
+      customer_whatsapp: orderPayload.customerWhatsapp,
+      shipping_address: orderPayload.shippingAddress,
+      shipping_method: orderPayload.shippingMethod,
+      shipping_cost: Number(orderPayload.shippingCost || 0),
+      payment_method: orderPayload.paymentMethod,
+      installments: Number(orderPayload.installments || 1),
+      coupon_code: orderPayload.couponCode || null,
+      coupon_discount: Number(orderPayload.couponDiscount || 0),
+      pix_discount: Number(orderPayload.pixDiscount || 0),
+      items_json: orderPayload.items,
+      subtotal: Number(orderPayload.subtotal || 0),
+      total: Number(orderPayload.total || 0),
+      status: 'pending_payment',
+      source: 'landing_page',
+    };
+
+    // Sempre salva resumo local para consulta rápida em "Acompanhar pedido"
+    saveLocalRecord('encorpei_orders_v1', {
+      ...dbRecord,
+      created_at: new Date().toISOString(),
+    });
+
+    if (isConfigured()) {
+      const result = await postToSupabase('orders', dbRecord);
+      return { ...result, orderCode: dbRecord.order_code };
+    }
+
+    return { ok: true, mode: 'local', orderCode: dbRecord.order_code };
+  }
+
+  function getLocalOrder(orderCode) {
+    try {
+      const code = String(orderCode || '').trim().toUpperCase();
+      if (!code) return null;
+      const list = JSON.parse(global.localStorage.getItem('encorpei_orders_v1') || '[]');
+      return list.find((o) => String(o.order_code || '').toUpperCase() === code) || null;
+    } catch (_err) {
+      return null;
+    }
+  }
+
   global.EncorpeiService = {
     config: { url: SUPABASE_CONFIG.url },
     isConfigured,
     submitB2BLead,
     submitAppWaitlist,
     submitOrderDraft,
+    submitOrder,
+    getLocalOrder,
   };
 })(window);

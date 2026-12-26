@@ -2362,6 +2362,16 @@ ol {
     box-shadow var(--dur-fast) var(--ease-out);
 }
 
+.field select {
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23E5C77A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
 .field input::placeholder {
   color: var(--text-muted);
 }
@@ -2827,9 +2837,592 @@ ol {
 }
 
 /* ==========================================================================
+   E-commerce Premium: Sabores, Cupom, Frete, Checkout 3 Etapas & Modais
+   ========================================================================== */
+.pack-flavor-config {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.pack-flavor-field {
+  display: grid;
+  gap: 5px;
+}
+
+.pack-flavor-field label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--gold-light);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-family: var(--font-display);
+}
+
+.pack-flavor-field select,
+.product-flavor-select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 34px 0 12px;
+  border-radius: var(--radius-sm);
+  background-color: #0b0b0e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%23E5C77A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--gold-border);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.pack-flavor-field select:focus,
+.product-flavor-select:focus {
+  outline: none;
+  border-color: var(--gold-bright);
+}
+
+.product-flavor-wrap {
+  margin-top: 14px;
+  display: grid;
+  gap: 6px;
+}
+
+.product-flavor-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.product-specs-link {
+  margin-top: 10px;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--gold-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  align-self: center;
+  text-align: center;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.product-specs-link:hover {
+  color: var(--gold-bright);
+}
+
+.quality-action {
+  margin-top: 34px;
+  text-align: center;
+}
+
+.footer-link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: left;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.footer-link-btn:hover {
+  color: var(--text-primary);
+}
+
+.text-link-gold {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--gold-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.text-link-gold:hover {
+  color: var(--gold-bright);
+}
+
+/* Ferramentas do Carrinho (Cupom e Frete) */
+.cart-tools {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cart-tool-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.cart-tool-row input {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background-color: #0b0b0e;
+  border: 1px solid var(--gold-border);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+
+.cart-tool-row input:focus {
+  outline: none;
+  border-color: var(--gold-bright);
+}
+
+.cart-tool-feedback {
+  font-size: 0.8125rem;
+  color: var(--gold-light);
+  line-height: 1.4;
+}
+
+.cart-tool-feedback.is-error {
+  color: #f08a80;
+}
+
+/* Modal Checkout 3 Etapas */
+.modal-dialog--wide {
+  max-width: 860px;
+}
+
+.modal-dialog--product {
+  max-width: 620px;
+  padding-bottom: 30px;
+}
+
+.checkout-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--gold-border);
+}
+
+.checkout-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.step-num {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+}
+
+.checkout-step.is-active {
+  color: var(--gold-bright);
+}
+
+.checkout-step.is-active .step-num {
+  background: var(--gold-gradient);
+  border-color: var(--gold-bright);
+  color: #050507;
+}
+
+.checkout-step.is-done {
+  color: var(--text-primary);
+}
+
+.checkout-step.is-done .step-num {
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+}
+
+.checkout-layout {
+  display: grid;
+  gap: 24px;
+}
+
+.checkout-pane {
+  display: grid;
+  gap: 14px;
+}
+
+.checkout-actions {
+  margin-top: 8px;
+  display: grid;
+  gap: 10px;
+}
+
+.checkout-actions--split {
+  grid-template-columns: auto 1fr;
+}
+
+.form-error {
+  font-size: 0.875rem;
+  color: #f08a80;
+  line-height: 1.4;
+}
+
+.shipping-options,
+.payment-options {
+  display: grid;
+  gap: 10px;
+}
+
+.shipping-option,
+.payment-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-border);
+  background-color: #0b0b0e;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.shipping-option.is-selected,
+.payment-card.is-selected {
+  border-color: var(--gold-bright);
+  background-color: rgba(201, 162, 75, 0.1);
+}
+
+.shipping-option input,
+.payment-card input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(201, 162, 75, 0.45);
+  background-color: #09090b;
+  position: relative;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.shipping-option input:checked,
+.payment-card input:checked {
+  border-color: var(--gold-bright);
+  background: radial-gradient(circle, #e5c77a 0%, #e5c77a 42%, #09090b 48%);
+}
+
+.shipping-option-body {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-sm);
+}
+
+.shipping-option-body span {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.payment-card strong {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+}
+
+.payment-sub {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.payment-note {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  padding: 10px 12px;
+  border-left: 2px solid var(--gold);
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+.checkout-summary {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background-color: #0d0d11;
+  border: 1px solid var(--gold-border);
+  align-self: start;
+}
+
+.checkout-summary h3 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold-light);
+  margin-bottom: 14px;
+}
+
+.co-items-list {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.co-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.co-item span {
+  color: var(--text-secondary);
+}
+
+.co-summary-lines {
+  display: grid;
+  gap: 8px;
+}
+
+.order-code-pill {
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-bright);
+  background-color: rgba(201, 162, 75, 0.14);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+}
+
+.order-pix-box {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-border);
+  background-color: #0b0b0e;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  text-align: left;
+  line-height: 1.5;
+}
+
+.checkout-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* Modal Produto & Tabela Nutricional */
+.pm-body {
+  display: grid;
+  gap: 14px;
+}
+
+.pm-top {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.pm-img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-border);
+}
+
+.pm-desc {
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.pm-serving,
+.pm-batch {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.pm-section-title {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-top: 4px;
+}
+
+.pm-text {
+  font-size: 0.875rem;
+  line-height: 1.58;
+  color: var(--text-secondary);
+}
+
+.nutrition-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.nutrition-table th,
+.nutrition-table td {
+  padding: 9px 8px;
+  text-align: left;
+  border-bottom: 1px solid rgba(201, 162, 75, 0.16);
+}
+
+.nutrition-table th {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gold-light);
+  font-size: 0.8125rem;
+}
+
+.nutrition-table td {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pm-actions {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(201, 162, 75, 0.16);
+  display: grid;
+  gap: 12px;
+}
+
+/* Consulta de Laudos, Rastreio & Legal */
+.batch-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.batch-chip {
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-border);
+  background-color: #0b0b0e;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.batch-chip:hover,
+.batch-chip.is-active {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.batch-result,
+.track-result {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-border);
+  background-color: #0b0b0e;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.batch-result strong,
+.track-result strong {
+  color: var(--text-primary);
+}
+
+.legal-body {
+  display: grid;
+  gap: 16px;
+}
+
+.legal-body h3 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 4px;
+}
+
+.legal-body p {
+  font-size: 0.875rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 780px) {
+  .checkout-layout {
+    grid-template-columns: 1.32fr 0.88fr;
+    align-items: start;
+  }
+
+  .pm-actions {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+}
+
+/* ==========================================================================
    Media Queries (Mobile-first)
    ========================================================================== */
 @media (min-width: 600px) {
+  .checkout-step {
+    gap: 8px;
+    font-size: 0.9375rem;
+    letter-spacing: 0.06em;
+  }
+
+  .step-num {
+    width: 26px;
+    height: 26px;
+    font-size: 0.8125rem;
+  }
+
+  .batch-chips {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .wheel-cta {
     width: auto;
   }
