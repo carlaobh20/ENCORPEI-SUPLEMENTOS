@@ -874,6 +874,226 @@
     updateParallax();
   }
 
+  // ---------- Hero Slideshow Vivo (3 cenas com barra de progresso) ----------
+  function initHeroSlideshow() {
+    const slides = Array.from(document.querySelectorAll('.hero-slide'));
+    const buttons = Array.from(document.querySelectorAll('.scene-btn'));
+    if (slides.length < 2 || !buttons.length) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const INTERVAL_MS = 7000;
+    let current = 0;
+    let timer = null;
+
+    function goToSlide(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === current);
+      });
+      buttons.forEach((btn, i) => {
+        btn.classList.remove('is-active');
+        if (i === current) {
+          // Força reinício suave da animação CSS da barra
+          void btn.offsetWidth;
+          btn.classList.add('is-active');
+        }
+      });
+    }
+
+    function startTimer() {
+      if (prefersReduced) return;
+      window.clearInterval(timer);
+      timer = window.setInterval(() => {
+        if (!document.hidden) goToSlide(current + 1);
+      }, INTERVAL_MS);
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = parseInt(btn.dataset.sceneTarget || '0', 10);
+        goToSlide(target);
+        startTimer();
+      });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        window.clearInterval(timer);
+      } else {
+        startTimer();
+      }
+    });
+
+    startTimer();
+  }
+
+  // ---------- Partículas douradas sutis no Hero (Canvas leve) ----------
+  function initHeroParticles() {
+    const canvas = document.getElementById('hero-particles');
+    const hero = document.getElementById('hero');
+    if (!canvas || !hero) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const COUNT = 34;
+    let width = 0;
+    let height = 0;
+    let rafId = null;
+    let isVisible = true;
+    const particles = [];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = hero.getBoundingClientRect();
+      width = Math.max(1, Math.floor(rect.width));
+      height = Math.max(1, Math.floor(rect.height));
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function spawn(randomY = false) {
+      return {
+        x: Math.random() * width,
+        y: randomY ? Math.random() * height : height + Math.random() * 40,
+        r: 0.9 + Math.random() * 2.0,
+        vy: 0.22 + Math.random() * 0.55,
+        swayAmp: 0.18 + Math.random() * 0.4,
+        swaySpeed: 0.004 + Math.random() * 0.008,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.14 + Math.random() * 0.34,
+      };
+    }
+
+    resize();
+    for (let i = 0; i < COUNT; i += 1) {
+      particles.push(spawn(true));
+    }
+
+    let t = 0;
+    function frame() {
+      if (!isVisible || document.hidden) {
+        rafId = null;
+        return;
+      }
+      t += 1;
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i += 1) {
+        const p = particles[i];
+        p.y -= p.vy;
+        p.x += Math.sin(t * p.swaySpeed + p.phase) * p.swayAmp;
+
+        if (p.y < -12) {
+          particles[i] = spawn(false);
+          continue;
+        }
+
+        const edgeFade = Math.min(1, p.y / 140, (height - p.y) / 110);
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.6);
+        grad.addColorStop(0, `rgba(245, 226, 168, ${(p.alpha * edgeFade).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(201, 162, 75, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      rafId = window.requestAnimationFrame(frame);
+    }
+
+    function startLoop() {
+      if (!rafId && isVisible && !document.hidden) {
+        rafId = window.requestAnimationFrame(frame);
+      }
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) startLoop();
+    });
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+        if (isVisible) startLoop();
+      });
+      obs.observe(hero);
+    }
+
+    startLoop();
+  }
+
+  // ---------- 3D Micro-Tilt e Spotlight nos Cards de Produto ----------
+  function initCardTilt() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
+    const cards = document.querySelectorAll('.product-card');
+    cards.forEach((card) => {
+      card.addEventListener('pointermove', (event) => {
+        const rect = card.getBoundingClientRect();
+        const px = (event.clientX - rect.left) / rect.width;
+        const py = (event.clientY - rect.top) / rect.height;
+        const rx = (0.5 - py) * 5.2;
+        const ry = (px - 0.5) * 5.2;
+        card.style.setProperty('--tilt-x', `${rx.toFixed(2)}deg`);
+        card.style.setProperty('--tilt-y', `${ry.toFixed(2)}deg`);
+        card.style.setProperty('--card-mx', `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty('--card-my', `${(py * 100).toFixed(1)}%`);
+      });
+
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--tilt-x', '0deg');
+        card.style.setProperty('--tilt-y', '0deg');
+      });
+    });
+  }
+
+  // ---------- Contador animado do anel do App Encorpei ----------
+  function initAppRingCounter() {
+    const ring = document.getElementById('app-progress-ring');
+    const valEl = document.getElementById('app-progress-value');
+    if (!ring || !valEl) return;
+
+    const TARGET_PCT = 73;
+    const TARGET_DEG = (TARGET_PCT / 100) * 360;
+
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window)
+    ) {
+      ring.style.setProperty('--ring-deg', `${TARGET_DEG}deg`);
+      valEl.textContent = `${TARGET_PCT}%`;
+      return;
+    }
+
+    let animated = false;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (animated || !entries[0]?.isIntersecting) return;
+        animated = true;
+        obs.disconnect();
+        const start = performance.now();
+        const duration = 950;
+
+        const tick = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const pct = Math.round(eased * TARGET_PCT);
+          ring.style.setProperty('--ring-deg', `${(eased * TARGET_DEG).toFixed(1)}deg`);
+          valEl.textContent = `${pct}%`;
+          if (t < 1) window.requestAnimationFrame(tick);
+        };
+        window.requestAnimationFrame(tick);
+      },
+      { threshold: 0.35 }
+    );
+    obs.observe(ring);
+  }
+
   // Inicialização
   renderProducts();
   renderProtocolContents();
@@ -882,4 +1102,8 @@
   bindEvents();
   initScrollReveal();
   initLivingMotion();
+  initHeroSlideshow();
+  initHeroParticles();
+  initCardTilt();
+  initAppRingCounter();
 })();

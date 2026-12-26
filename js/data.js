@@ -34,18 +34,6 @@
       alt: 'Embalagem stand-up preta fosca de Whey Protein 900g Encorpei com logo dourado',
     },
     {
-      id: 'hipercalorico-limpo',
-      name: 'Hipercalórico Limpo (3kg)',
-      shortName: 'Hipercalórico Limpo',
-      weight: '3kg',
-      meta: '3kg • Carboidratos complexos • Alto aporte',
-      description: 'Superávit calórico inteligente, sem excesso de açúcar.',
-      price: 249.9,
-      subscriptionPrice: 212.4,
-      image: 'assets/images/hipercalorico-limpo.jpg',
-      alt: 'Pote grande preto fosco de Hipercalórico Limpo 3kg Encorpei com logo dourado',
-    },
-    {
       id: 'pre-treino',
       name: 'Pré-Treino (250g)',
       shortName: 'Pré-Treino',
@@ -56,6 +44,18 @@
       subscriptionPrice: 135.9,
       image: 'assets/images/pre-treino.jpg',
       alt: 'Pote compacto preto fosco de Pré-Treino 250g Encorpei com logo dourado',
+    },
+    {
+      id: 'hipercalorico-limpo',
+      name: 'Hipercalórico Limpo (3kg)',
+      shortName: 'Hipercalórico Limpo',
+      weight: '3kg',
+      meta: '3kg • Carboidratos complexos • Alto aporte',
+      description: 'Superávit calórico inteligente, sem excesso de açúcar.',
+      price: 249.9,
+      subscriptionPrice: 212.4,
+      image: 'assets/images/hipercalorico-limpo.jpg',
+      alt: 'Pote grande preto fosco de Hipercalórico Limpo 3kg Encorpei com logo dourado',
     },
   ];
 

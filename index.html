@@ -8,18 +8,18 @@
       name="description"
       content="Suplementação formulada para ganho de massa limpo, força real e constância — integrada ao ecossistema de saúde Encorpei. Creatina Pura, Whey Protein, Hipercalórico Limpo, Pré-Treino e Protocolo 30 Dias."
     />
-    <meta name="theme-color" content="#09090B" />
+    <meta name="theme-color" content="#050507" />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2309090B'/%3E%3Cpolygon points='19,3 9,18 15,18 12,29 24,14 18,14' fill='%23E5C77A'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050507'/%3E%3Cpolygon points='19,3 9,18 15,18 12,29 24,14 18,14' fill='%23E5C77A'/%3E%3C/svg%3E"
     />
 
-    <!-- Tipografia: Montserrat (Display) + Inter (Corpo) -->
+    <!-- Tipografia: Barlow Condensed (Display Atlético) + Inter (Corpo) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
 
@@ -35,20 +35,20 @@
           <stop offset="100%" stop-color="#9A752B" />
         </linearGradient>
       </defs>
-      <symbol id="encorpei-logo" viewBox="0 0 242 56">
+      <symbol id="encorpei-logo" viewBox="0 0 218 56">
         <polygon
           points="26,2 8,31 19,31 11,54 32,24 21,24"
           fill="url(#encorpei-gold-grad)"
         />
         <text
-          x="35"
-          y="40"
+          x="36"
+          y="43"
           fill="url(#encorpei-gold-grad)"
-          font-family="Montserrat, Arial, sans-serif"
-          font-size="35"
+          font-family="Barlow Condensed, Arial, sans-serif"
+          font-size="42"
           font-weight="800"
           font-style="italic"
-          letter-spacing="1"
+          letter-spacing="1.5"
         >ENCORPEI</text>
       </symbol>
     </svg>
@@ -56,18 +56,20 @@
     <!-- 1. Navbar Fixa -->
     <header class="site-header" id="site-header">
       <div class="container nav-inner">
-        <a href="#hero" class="brand-wordmark" aria-label="ENCORPEI Suplementos — Início">
-          <svg viewBox="0 0 242 56" width="138" height="32" aria-hidden="true">
-            <use href="#encorpei-logo" />
-          </svg>
-        </a>
-
-        <nav class="nav-links" aria-label="Navegação principal">
-          <a href="#produtos">Produtos</a>
-          <a href="#protocolo">Protocolo 30 Dias</a>
-          <a href="#ecossistema">O Ecossistema</a>
-          <a href="#atacado">Para Lojas &amp; Farmácias</a>
-        </nav>
+        <div class="nav-brand-group">
+          <a href="#hero" class="brand-wordmark" aria-label="ENCORPEI Suplementos — Início">
+            <svg viewBox="0 0 218 56" width="128" height="33" aria-hidden="true">
+              <use href="#encorpei-logo" />
+            </svg>
+          </a>
+          <span class="nav-divider" aria-hidden="true"></span>
+          <nav class="nav-links" aria-label="Navegação principal">
+            <a href="#produtos">Produtos</a>
+            <a href="#protocolo">Protocolo 30 Dias</a>
+            <a href="#ecossistema">O Ecossistema</a>
+            <a href="#atacado">Para Lojas &amp; Farmácias</a>
+          </nav>
+        </div>
 
         <div class="nav-actions">
           <a href="#protocolo" class="btn btn-gold btn-sm nav-cta">Garantir o meu</a>
@@ -118,7 +120,7 @@
     <div class="mobile-nav" id="mobile-nav" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
       <div class="mobile-nav-top">
         <a href="#hero" class="brand-wordmark" aria-label="ENCORPEI">
-          <svg viewBox="0 0 242 56" width="130" height="30" aria-hidden="true"><use href="#encorpei-logo" /></svg>
+          <svg viewBox="0 0 218 56" width="122" height="31" aria-hidden="true"><use href="#encorpei-logo" /></svg>
         </a>
         <button type="button" class="icon-btn" id="mobile-nav-close" aria-label="Fechar menu">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -140,81 +142,129 @@
     </div>
 
     <main>
-      <!-- 2. Hero Section (100vh Split com academia Black & Gold full-bleed) -->
+      <!-- 2. Hero Section Vivo (3 cenas dinâmicas + partículas douradas) -->
       <section class="hero" id="hero">
         <div class="hero-bg" aria-hidden="true">
-          <img
-            src="assets/images/hero-gym-black-gold.jpg"
-            alt=""
-            class="hero-bg-img"
-            width="1280"
-            height="720"
-            data-parallax="0.16"
-          />
+          <div class="hero-slides" id="hero-slides">
+            <div class="hero-slide is-active" data-slide="0">
+              <img
+                src="assets/images/athlete-focus-action.jpg"
+                alt=""
+                width="1344"
+                height="756"
+              />
+            </div>
+            <div class="hero-slide" data-slide="1">
+              <img
+                src="assets/images/hero-gym-black-gold.jpg"
+                alt=""
+                width="1344"
+                height="756"
+              />
+            </div>
+            <div class="hero-slide" data-slide="2">
+              <img
+                src="assets/images/ritual-preparo.jpg"
+                alt=""
+                width="1344"
+                height="756"
+              />
+            </div>
+          </div>
           <div class="hero-bg-scrim"></div>
+          <canvas class="hero-particles" id="hero-particles"></canvas>
           <div class="hero-spotlight" id="hero-spotlight"></div>
         </div>
 
         <div class="container hero-main">
           <div class="hero-content">
-            <span class="hero-eyebrow">Linha Black &amp; Gold • Alta Pureza</span>
-            <h1 class="hero-title">Sua evolução não é sorte. É protocolo.</h1>
+            <span class="hero-eyebrow">Black &amp; Gold • Encorpei</span>
+            <h1 class="hero-title">
+              SUA EVOLUÇÃO<br />
+              NÃO É SORTE.<br />
+              <span class="text-gold-metallic">É PROTOCOLO.</span>
+            </h1>
+            <p class="hero-lead">Treino. Nutrição. Constância.</p>
             <p class="hero-subtitle">
               Suplementação formulada para ganho de massa limpo, força real e constância — integrada ao ecossistema de saúde Encorpei.
             </p>
             <div class="hero-ctas">
-              <a href="#protocolo" class="btn btn-gold btn-lg">Quero o Protocolo 30 Dias</a>
-              <a href="#produtos" class="btn btn-outline-gold btn-lg">Ver linha completa</a>
+              <a href="#protocolo" class="btn btn-gold btn-lg">Conhecer o protocolo</a>
+              <a href="#produtos" class="hero-link-inline">Ver suplementos</a>
             </div>
           </div>
 
-          <a href="#protocolo" class="hero-pack-peek" aria-label="Ver pack completo Protocolo Encorpei 30 Dias">
-            <img
-              src="assets/images/hero-pack.jpg"
-              alt="Pack completo Encorpei Black & Gold com Whey Protein 900g, Pré-Treino 250g, Protocolo 30 Dias, Hipercalórico Limpo 3kg e Creatina Pura 300g"
-              width="1024"
-              height="576"
-            />
-          </a>
+          <div class="hero-scene-controls" role="group" aria-label="Cenas da campanha">
+            <button type="button" class="scene-btn is-active" data-scene-target="0">
+              <span class="scene-label">Força</span>
+              <span class="scene-bar"><span class="scene-bar-fill"></span></span>
+            </button>
+            <button type="button" class="scene-btn" data-scene-target="1">
+              <span class="scene-label">Performance</span>
+              <span class="scene-bar"><span class="scene-bar-fill"></span></span>
+            </button>
+            <button type="button" class="scene-btn" data-scene-target="2">
+              <span class="scene-label">Ritual</span>
+              <span class="scene-bar"><span class="scene-bar-fill"></span></span>
+            </button>
+          </div>
         </div>
 
-        <div class="trust-bar" aria-label="Diferenciais Encorpei">
+        <div class="trust-bar" aria-label="Pilares Encorpei">
           <div class="container trust-list">
             <div class="trust-item">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                <path d="M9.2 12l2 2 3.8-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span>Matéria-prima selecionada</span>
+              <span>Treino com propósito</span>
             </div>
             <div class="trust-item">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M9 3h6v4l3.5 9.5A2 2 0 0 1 16.6 19H7.4a2 2 0 0 1-1.9-2.5L9 7V3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                <path d="M8.5 14h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-              </svg>
+              <span>Nutrição na rotina</span>
+            </div>
+            <div class="trust-item">
+              <span>Constância todos os dias</span>
+            </div>
+            <div class="trust-item">
               <span>Laudo por lote</span>
-            </div>
-            <div class="trust-item">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M3 7h11v9H3V7zM14 10h4l3 3v3h-7v-6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                <circle cx="7.5" cy="17.5" r="1.8" stroke="currentColor" stroke-width="1.5" />
-                <circle cx="17.5" cy="17.5" r="1.8" stroke="currentColor" stroke-width="1.5" />
-              </svg>
-              <span>Envio para todo o Brasil</span>
-            </div>
-            <div class="trust-item">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                <path d="M20 4v4h-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span>Assinatura com desconto</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 2.5 O Ritual do Protocolo (preparo do suplemento logo abaixo do Hero) -->
-      <section class="section surface-slate ritual-section" id="ritual">
+      <!-- 3. Vitrine dos 4 Pilares (direto abaixo do Hero) -->
+      <section class="section surface-slate" id="produtos">
+        <div class="container">
+          <div class="section-header section-header--left reveal">
+            <span class="section-kicker">Conheça a linha</span>
+            <h2 class="section-title">Seu treino merece mais.</h2>
+            <p class="section-subtitle">
+              Fórmulas limpas com pureza comprovada. Escolha compra avulsa ou assinatura mensal com 15% OFF.
+            </p>
+          </div>
+
+          <div class="products-grid" id="products-grid">
+            <!-- Preenchido via js/app.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Faixa cinética Black & Gold -->
+      <div class="energy-marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>TREINO COM PROPÓSITO</span><span class="marquee-dot">•</span>
+          <span>ALTA PUREZA</span><span class="marquee-dot">•</span>
+          <span>FORÇA REAL</span><span class="marquee-dot">•</span>
+          <span>GANHO DE MASSA LIMPO</span><span class="marquee-dot">•</span>
+          <span>CONSTÂNCIA TODOS OS DIAS</span><span class="marquee-dot">•</span>
+          <span>PROTOCOLO 30 DIAS</span><span class="marquee-dot">•</span>
+          <span>TREINO COM PROPÓSITO</span><span class="marquee-dot">•</span>
+          <span>ALTA PUREZA</span><span class="marquee-dot">•</span>
+          <span>FORÇA REAL</span><span class="marquee-dot">•</span>
+          <span>GANHO DE MASSA LIMPO</span><span class="marquee-dot">•</span>
+          <span>CONSTÂNCIA TODOS OS DIAS</span><span class="marquee-dot">•</span>
+          <span>PROTOCOLO 30 DIAS</span><span class="marquee-dot">•</span>
+        </div>
+      </div>
+
+      <!-- 3.5 O Ritual do Protocolo (preparo do suplemento) -->
+      <section class="section ritual-section" id="ritual">
         <div class="container">
           <div class="ritual-grid">
             <div class="ritual-media reveal">
@@ -223,14 +273,15 @@
                 alt="Atleta preparando dose de suplemento Encorpei em coqueteleira preta fosca sobre bancada de pedra ardósia"
                 class="ritual-img"
                 loading="lazy"
-                width="1280"
-                height="720"
+                width="1344"
+                height="756"
                 data-parallax="0.08"
               />
               <div class="ritual-media-scrim" aria-hidden="true"></div>
             </div>
 
             <div class="ritual-content reveal" style="--reveal-delay: 100ms">
+              <span class="section-kicker">Nutrição na rotina</span>
               <h2 class="section-title">Do preparo ao treino, cada dose conta.</h2>
               <p class="ritual-copy">
                 Resultado consistente nasce na rotina antes, durante e depois da barra. Alterne entre os momentos do dia para ver como combinar a linha Black &amp; Gold.
@@ -293,113 +344,8 @@
         </div>
       </section>
 
-      <!-- Faixa cinética Black & Gold -->
-      <div class="energy-marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span>ALTA PUREZA</span><span class="marquee-dot">•</span>
-          <span>GANHO DE MASSA LIMPO</span><span class="marquee-dot">•</span>
-          <span>FORÇA REAL</span><span class="marquee-dot">•</span>
-          <span>CONSTÂNCIA DIÁRIA</span><span class="marquee-dot">•</span>
-          <span>PROTOCOLO 30 DIAS</span><span class="marquee-dot">•</span>
-          <span>PADRÃO CLÍNICO</span><span class="marquee-dot">•</span>
-          <span>ALTA PUREZA</span><span class="marquee-dot">•</span>
-          <span>GANHO DE MASSA LIMPO</span><span class="marquee-dot">•</span>
-          <span>FORÇA REAL</span><span class="marquee-dot">•</span>
-          <span>CONSTÂNCIA DIÁRIA</span><span class="marquee-dot">•</span>
-          <span>PROTOCOLO 30 DIAS</span><span class="marquee-dot">•</span>
-          <span>PADRÃO CLÍNICO</span><span class="marquee-dot">•</span>
-        </div>
-      </div>
-
-      <!-- 3. Vitrine dos 4 Pilares -->
-      <section class="section surface-slate" id="produtos">
-        <div class="container">
-          <div class="section-header reveal">
-            <h2 class="section-title">Os 4 pilares da linha Encorpei</h2>
-            <p class="section-subtitle">
-              Fórmulas enxutas, dosagens transparentes e pureza comprovada. Escolha entre compra avulsa ou assinatura mensal com 15% de desconto.
-            </p>
-          </div>
-
-          <div class="products-grid" id="products-grid">
-            <!-- Preenchido via js/app.js -->
-          </div>
-        </div>
-      </section>
-
-      <!-- 3.5 Galeria Viva: Corpo em Protocolo -->
-      <section class="section surface-slate movement-section" id="movimento">
-        <div class="container">
-          <div class="section-header reveal">
-            <h2 class="section-title">Resultados construídos no treino real</h2>
-            <p class="section-subtitle">
-              Disciplina diária, carga progressiva e nutrição limpa em sintonia com o seu físico.
-            </p>
-          </div>
-
-          <div class="movement-grid">
-            <article class="movement-card reveal">
-              <div class="movement-media">
-                <img
-                  src="assets/images/athlete-strength.jpg"
-                  alt="Atleta musculoso treinando força em academia preta e dourada Encorpei"
-                  loading="lazy"
-                  width="896"
-                  height="1120"
-                  data-parallax="0.05"
-                />
-              </div>
-              <div class="movement-scrim" aria-hidden="true"></div>
-              <div class="movement-caption">
-                <h3>Força e densidade</h3>
-                <p>Creatina Pura e Pré-Treino na rotina de progressão de carga.</p>
-              </div>
-            </article>
-
-            <article class="movement-card reveal" style="--reveal-delay: 90ms">
-              <div class="movement-media">
-                <img
-                  src="assets/images/athlete-woman-training.jpg"
-                  alt="Atleta sarada executando treino de força em academia preta e dourada Encorpei"
-                  loading="lazy"
-                  width="896"
-                  height="1120"
-                  data-parallax="0.05"
-                />
-              </div>
-              <div class="movement-scrim" aria-hidden="true"></div>
-              <div class="movement-caption">
-                <h3>Definição e constância</h3>
-                <p>Whey Protein concentrado e isolado para recuperação estrutural.</p>
-              </div>
-            </article>
-
-            <article class="movement-card movement-card--wide reveal" style="--reveal-delay: 140ms">
-              <div class="movement-media">
-                <img
-                  src="assets/images/athlete-focus-action.jpg"
-                  alt="Atletas treinando intensamente em academia de arquitetura preta e dourada com iluminação quente"
-                  loading="lazy"
-                  width="1280"
-                  height="720"
-                  data-parallax="0.06"
-                />
-              </div>
-              <div class="movement-scrim movement-scrim--wide" aria-hidden="true"></div>
-              <div class="movement-caption movement-caption--wide">
-                <div>
-                  <h3>Energia limpa do primeiro ao último set</h3>
-                  <p>Estrutura completa para manter performance elevada durante os 30 dias.</p>
-                </div>
-                <a href="#protocolo" class="btn btn-gold btn-lg">Conhecer o Protocolo 30 Dias</a>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
       <!-- 4. Oferta Âncora: Protocolo Encorpei 30 Dias -->
-      <section class="section protocol-section" id="protocolo">
+      <section class="section surface-slate protocol-section" id="protocolo">
         <div class="container">
           <div class="protocol-panel reveal">
             <div class="protocol-media">
@@ -407,13 +353,16 @@
                 src="assets/images/protocolo-box.jpg"
                 alt="Caixa colecionadora preta e dourada do Protocolo Encorpei 30 Dias sobre pedra ardósia"
                 loading="lazy"
-                width="800"
-                height="600"
+                width="1152"
+                height="864"
               />
             </div>
 
             <div class="protocol-content">
-              <h2 class="protocol-title">O ponto de partida completo para transformar seu físico.</h2>
+              <h2 class="protocol-title">
+                SUA ROTINA.<br />
+                <span class="text-gold-metallic">UM NOVO PROTOCOLO.</span>
+              </h2>
               <p class="protocol-intro">
                 Todos os quatro suplementos essenciais reunidos na caixa colecionadora Black &amp; Gold com guia estruturado para os seus primeiros 30 dias.
               </p>
@@ -443,6 +392,78 @@
         </div>
       </section>
 
+      <!-- 4.5 Galeria Viva: Corpo em Protocolo -->
+      <section class="section movement-section" id="movimento">
+        <div class="container">
+          <div class="section-header reveal">
+            <span class="section-kicker">Constância todos os dias</span>
+            <h2 class="section-title">Resultados construídos no treino real.</h2>
+            <p class="section-subtitle">
+              Disciplina diária, carga progressiva e nutrição limpa em sintonia com o seu físico.
+            </p>
+          </div>
+
+          <div class="movement-grid">
+            <article class="movement-card reveal">
+              <div class="movement-media">
+                <img
+                  src="assets/images/athlete-strength.jpg"
+                  alt="Atleta musculoso treinando força em academia preta e dourada Encorpei"
+                  loading="lazy"
+                  width="864"
+                  height="1152"
+                  data-parallax="0.05"
+                />
+              </div>
+              <div class="movement-scrim" aria-hidden="true"></div>
+              <div class="movement-caption">
+                <h3>Força e densidade</h3>
+                <p>Creatina Pura e Pré-Treino na rotina de progressão de carga.</p>
+              </div>
+            </article>
+
+            <article class="movement-card reveal" style="--reveal-delay: 90ms">
+              <div class="movement-media">
+                <img
+                  src="assets/images/athlete-woman-training.jpg"
+                  alt="Atleta sarada executando treino de força em academia preta e dourada Encorpei"
+                  loading="lazy"
+                  width="864"
+                  height="1152"
+                  data-parallax="0.05"
+                />
+              </div>
+              <div class="movement-scrim" aria-hidden="true"></div>
+              <div class="movement-caption">
+                <h3>Definição e constância</h3>
+                <p>Whey Protein concentrado e isolado para recuperação estrutural.</p>
+              </div>
+            </article>
+
+            <article class="movement-card movement-card--wide reveal" style="--reveal-delay: 140ms">
+              <div class="movement-media">
+                <img
+                  src="assets/images/hero-gym-black-gold.jpg"
+                  alt="Atletas treinando intensamente em academia de arquitetura preta e dourada com iluminação quente"
+                  loading="lazy"
+                  width="1344"
+                  height="756"
+                  data-parallax="0.06"
+                />
+              </div>
+              <div class="movement-scrim movement-scrim--wide" aria-hidden="true"></div>
+              <div class="movement-caption movement-caption--wide">
+                <div>
+                  <h3>Energia limpa do primeiro ao último set</h3>
+                  <p>Estrutura completa para manter performance elevada durante os 30 dias.</p>
+                </div>
+                <a href="#protocolo" class="btn btn-gold btn-lg">Explorar o kit</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <!-- 5. Ecossistema & App Encorpei -->
       <section class="section surface-slate" id="ecossistema">
         <div class="container ecosystem-grid">
@@ -452,13 +473,13 @@
               <div class="phone-screen">
                 <div class="phone-notch" aria-hidden="true"></div>
                 <div class="app-topbar">
-                  <svg viewBox="0 0 242 56" width="96" height="22" aria-hidden="true"><use href="#encorpei-logo" /></svg>
+                  <svg viewBox="0 0 218 56" width="94" height="24" aria-hidden="true"><use href="#encorpei-logo" /></svg>
                   <span class="app-member-label">Membro ativo</span>
                 </div>
 
                 <div class="app-progress-card">
-                  <div class="progress-ring" aria-hidden="true">
-                    <div class="progress-ring-inner tabular-nums">73%</div>
+                  <div class="progress-ring" id="app-progress-ring" aria-hidden="true">
+                    <div class="progress-ring-inner tabular-nums" id="app-progress-value">73%</div>
                   </div>
                   <div>
                     <p class="app-progress-title">Protocolo 30 Dias</p>
@@ -622,7 +643,7 @@
         <div class="footer-grid">
           <div class="footer-brand">
             <a href="#hero" class="brand-wordmark brand-wordmark--footer" aria-label="ENCORPEI">
-              <svg viewBox="0 0 242 56" width="152" height="35" aria-hidden="true"><use href="#encorpei-logo" /></svg>
+              <svg viewBox="0 0 218 56" width="146" height="37" aria-hidden="true"><use href="#encorpei-logo" /></svg>
             </a>
             <p>
               Suplementação Black &amp; Gold desenvolvida com foco em pureza, constância e integração ao ecossistema de saúde Encorpei.
