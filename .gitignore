@@ -1,0 +1,18 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Env / Local secrets (for future Supabase / Vercel config)
+.env
+.env.local
+.env.*.local
+
+# Node / Build (if migrated later)
+node_modules/
+dist/
+.vercel/
+
+# Logs
+*.log

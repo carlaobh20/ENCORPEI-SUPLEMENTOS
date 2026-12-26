@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ENCORPEI Suplementos — Linha Black &amp; Gold de Alta Pureza</title>
+    <meta
+      name="description"
+      content="Suplementação formulada para ganho de massa limpo, força real e constância — integrada ao ecossistema de saúde Encorpei. Creatina Pura, Whey Protein, Hipercalórico Limpo, Pré-Treino e Protocolo 30 Dias."
+    />
+    <meta name="theme-color" content="#09090B" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2309090B'/%3E%3Cpolygon points='19,3 9,18 15,18 12,29 24,14 18,14' fill='%23E5C77A'/%3E%3C/svg%3E"
+    />
+
+    <!-- Tipografia: Montserrat (Display) + Inter (Corpo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- Definição global do gradiente dourado metálico (visível para Chromium/Safari/Firefox) -->
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute; overflow: hidden" aria-hidden="true">
+      <defs>
+        <linearGradient id="encorpei-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#F5E2AA" />
+          <stop offset="46%" stop-color="#C9A24B" />
+          <stop offset="100%" stop-color="#9A752B" />
+        </linearGradient>
+      </defs>
+      <symbol id="encorpei-logo" viewBox="0 0 242 56">
+        <polygon
+          points="26,2 8,31 19,31 11,54 32,24 21,24"
+          fill="url(#encorpei-gold-grad)"
+        />
+        <text
+          x="35"
+          y="40"
+          fill="url(#encorpei-gold-grad)"
+          font-family="Montserrat, Arial, sans-serif"
+          font-size="35"
+          font-weight="800"
+          font-style="italic"
+          letter-spacing="1"
+        >ENCORPEI</text>
+      </symbol>
+    </svg>
+
+    <!-- 1. Navbar Fixa -->
+    <header class="site-header" id="site-header">
+      <div class="container nav-inner">
+        <a href="#hero" class="brand-wordmark" aria-label="ENCORPEI Suplementos — Início">
+          <svg viewBox="0 0 242 56" width="138" height="32" aria-hidden="true">
+            <use href="#encorpei-logo" />
+          </svg>
+        </a>
+
+        <nav class="nav-links" aria-label="Navegação principal">
+          <a href="#produtos">Produtos</a>
+          <a href="#protocolo">Protocolo 30 Dias</a>
+          <a href="#ecossistema">O Ecossistema</a>
+          <a href="#atacado">Para Lojas &amp; Farmácias</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="#protocolo" class="btn btn-gold btn-sm nav-cta">Garantir o meu</a>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="cart-trigger"
+            aria-label="Abrir carrinho"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M6 8h12l1 12H5L6 8z"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M9 8V6a3 3 0 0 1 6 0v2"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="cart-count tabular-nums" id="cart-count">0</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn menu-toggle"
+            id="mobile-menu-btn"
+            aria-label="Abrir menu de navegação"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 7h16M4 12h16M4 17h16"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Menu Mobile -->
+    <div class="mobile-nav" id="mobile-nav" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
+      <div class="mobile-nav-top">
+        <a href="#hero" class="brand-wordmark" aria-label="ENCORPEI">
+          <svg viewBox="0 0 242 56" width="130" height="30" aria-hidden="true"><use href="#encorpei-logo" /></svg>
+        </a>
+        <button type="button" class="icon-btn" id="mobile-nav-close" aria-label="Fechar menu">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <nav class="mobile-nav-links" aria-label="Menu mobile">
+        <a href="#produtos">Produtos</a>
+        <a href="#protocolo">Protocolo 30 Dias</a>
+        <a href="#ecossistema">O Ecossistema</a>
+        <a href="#qualidade">Qualidade &amp; Ciência</a>
+        <a href="#atacado">Para Lojas &amp; Farmácias</a>
+        <a href="#faq">Perguntas Frequentes</a>
+      </nav>
+      <div class="mobile-nav-footer">
+        <a href="#protocolo" class="btn btn-gold btn-lg">Garantir o meu</a>
+      </div>
+    </div>
+
+    <main>
+      <!-- 2. Hero Section (100vh Split) -->
+      <section class="hero" id="hero">
+        <div class="container hero-main">
+          <div class="hero-content">
+            <span class="hero-eyebrow">Linha Black &amp; Gold • Alta Pureza</span>
+            <h1 class="hero-title">Sua evolução não é sorte. É protocolo.</h1>
+            <p class="hero-subtitle">
+              Suplementação formulada para ganho de massa limpo, força real e constância — integrada ao ecossistema de saúde Encorpei.
+            </p>
+            <div class="hero-ctas">
+              <a href="#protocolo" class="btn btn-gold btn-lg">Quero o Protocolo 30 Dias</a>
+              <a href="#produtos" class="btn btn-outline-gold btn-lg">Ver linha completa</a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-glow" aria-hidden="true"></div>
+            <div class="hero-image-frame">
+              <img
+                src="assets/images/hero-pack.jpg"
+                alt="Pack completo Encorpei Black & Gold com Whey Protein 900g, Pré-Treino 250g, Caixa Protocolo Encorpei 30 Dias, Hipercalórico Limpo 3kg e Creatina Pura 300g"
+                width="1024"
+                height="576"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="trust-bar" aria-label="Diferenciais Encorpei">
+          <div class="container trust-list">
+            <div class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M9.2 12l2 2 3.8-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Matéria-prima selecionada</span>
+            </div>
+            <div class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 3h6v4l3.5 9.5A2 2 0 0 1 16.6 19H7.4a2 2 0 0 1-1.9-2.5L9 7V3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M8.5 14h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <span>Laudo por lote</span>
+            </div>
+            <div class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 7h11v9H3V7zM14 10h4l3 3v3h-7v-6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                <circle cx="7.5" cy="17.5" r="1.8" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="17.5" cy="17.5" r="1.8" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+              <span>Envio para todo o Brasil</span>
+            </div>
+            <div class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M20 4v4h-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Assinatura com desconto</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Vitrine dos 4 Pilares -->
+      <section class="section surface-slate" id="produtos">
+        <div class="container">
+          <div class="section-header reveal">
+            <h2 class="section-title">Os 4 pilares da linha Encorpei</h2>
+            <p class="section-subtitle">
+              Fórmulas enxutas, dosagens transparentes e pureza comprovada. Escolha entre compra avulsa ou assinatura mensal com 15% de desconto.
+            </p>
+          </div>
+
+          <div class="products-grid" id="products-grid">
+            <!-- Preenchido via js/app.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Oferta Âncora: Protocolo Encorpei 30 Dias -->
+      <section class="section protocol-section" id="protocolo">
+        <div class="container">
+          <div class="protocol-panel reveal">
+            <div class="protocol-media">
+              <img
+                src="assets/images/protocolo-box.jpg"
+                alt="Caixa colecionadora preta e dourada do Protocolo Encorpei 30 Dias sobre pedra ardósia"
+                loading="lazy"
+                width="800"
+                height="600"
+              />
+            </div>
+
+            <div class="protocol-content">
+              <h2 class="protocol-title">O ponto de partida completo para transformar seu físico.</h2>
+              <p class="protocol-intro">
+                Todos os quatro suplementos essenciais reunidos na caixa colecionadora Black &amp; Gold com guia estruturado para os seus primeiros 30 dias.
+              </p>
+
+              <ul class="protocol-list" id="protocol-contents">
+                <!-- Preenchido via js/app.js -->
+              </ul>
+
+              <div class="protocol-pricing">
+                <p class="protocol-compare tabular-nums">
+                  Comprados separadamente: <s>R$ 769,60</s>
+                </p>
+                <div class="protocol-price-row">
+                  <span class="protocol-price tabular-nums">R$ 619,90</span>
+                  <span class="protocol-savings tabular-nums">Economia de R$ 149,70 + Frete Grátis</span>
+                </div>
+                <p class="protocol-installments tabular-nums">
+                  Em até 6x de R$ 103,32 sem juros no cartão
+                </p>
+              </div>
+
+              <button type="button" class="btn btn-gold btn-lg protocol-cta" id="protocol-add-btn">
+                Garantir meu Protocolo 30 Dias
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Ecossistema & App Encorpei -->
+      <section class="section surface-slate" id="ecossistema">
+        <div class="container ecosystem-grid">
+          <div class="app-mockup-wrap reveal">
+            <div class="app-mockup-glow" aria-hidden="true"></div>
+            <div class="phone-frame" aria-label="Prévia do aplicativo Encorpei">
+              <div class="phone-screen">
+                <div class="phone-notch" aria-hidden="true"></div>
+                <div class="app-topbar">
+                  <svg viewBox="0 0 242 56" width="96" height="22" aria-hidden="true"><use href="#encorpei-logo" /></svg>
+                  <span class="app-member-label">Membro ativo</span>
+                </div>
+
+                <div class="app-progress-card">
+                  <div class="progress-ring" aria-hidden="true">
+                    <div class="progress-ring-inner tabular-nums">73%</div>
+                  </div>
+                  <div>
+                    <p class="app-progress-title">Protocolo 30 Dias</p>
+                    <p class="app-progress-sub tabular-nums">Dia 22 de 30 • Constância alta</p>
+                  </div>
+                </div>
+
+                <div class="app-team-list">
+                  <div class="app-team-row">
+                    <span class="app-team-role">Nutricionista</span>
+                    <span class="app-team-status">Plano ativo</span>
+                  </div>
+                  <div class="app-team-row">
+                    <span class="app-team-role">Personal Trainer</span>
+                    <span class="app-team-status">Treino B</span>
+                  </div>
+                  <div class="app-team-row">
+                    <span class="app-team-role">Fisioterapeuta</span>
+                    <span class="app-team-status">Mobilidade</span>
+                  </div>
+                  <div class="app-team-row">
+                    <span class="app-team-role">Médico</span>
+                    <span class="app-team-status">Exames OK</span>
+                  </div>
+                </div>
+
+                <div class="app-benefit-bar">
+                  <span>Benefício na loja</span>
+                  <strong>Desconto exclusivo</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ecosystem-content reveal">
+            <h2 class="section-title">Mais que suplemento. Um ecossistema completo de saúde.</h2>
+            <p class="ecosystem-copy">
+              A linha Black &amp; Gold nasce integrada ao aplicativo Encorpei, onde você conta com acompanhamento multidisciplinar de <strong>nutricionistas, personal trainers, fisioterapeutas e médicos</strong> em um só lugar.
+            </p>
+            <p class="ecosystem-copy">
+              Assinantes do app desbloqueiam <strong>benefício exclusivo direto na loja</strong>, unindo protocolo nutricional, prescrição de treino e suplementação com o mesmo padrão clínico.
+            </p>
+
+            <div class="ecosystem-disciplines">
+              <div class="discipline-item">
+                <h3>Nutrição</h3>
+                <p>Metas de superávit limpo e ajuste de doses.</p>
+              </div>
+              <div class="discipline-item">
+                <h3>Treinamento</h3>
+                <p>Periodização focada em força e hipertrofia.</p>
+              </div>
+              <div class="discipline-item">
+                <h3>Fisioterapia</h3>
+                <p>Prevenção de lesões e recuperação articular.</p>
+              </div>
+              <div class="discipline-item">
+                <h3>Medicina</h3>
+                <p>Check-up e acompanhamento de biomarcadores.</p>
+              </div>
+            </div>
+
+            <div class="ecosystem-action">
+              <button type="button" class="btn btn-outline-gold btn-lg" data-open-app>
+                Conhecer o App Encorpei
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Qualidade, Ciência & Transparência -->
+      <section class="section" id="qualidade">
+        <div class="container">
+          <div class="section-header reveal">
+            <h2 class="section-title">Qualidade, ciência e transparência</h2>
+            <p class="section-subtitle">
+              Cada lote segue critérios industriais rigorosos e rastreabilidade integral antes de chegar à sua rotina.
+            </p>
+          </div>
+
+          <div class="quality-grid">
+            <article class="quality-card reveal">
+              <svg class="quality-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <path d="M18 4l11 4.5v9c0 7.2-4.8 12.6-11 14.5-6.2-1.9-11-7.3-11-14.5v-9L18 4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M13 18.2l3.4 3.4L23.5 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <h3>Boas Práticas de Fabricação (BPF)</h3>
+              <p>Produção em parque fabril certificado, com controle sanitário rigoroso e auditorias contínuas de qualidade.</p>
+            </article>
+
+            <article class="quality-card reveal">
+              <svg class="quality-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <path d="M14 5h8v6l5.5 14.2A3 3 0 0 1 24.7 29H11.3a3 3 0 0 1-2.8-3.8L14 11V5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M12.5 21h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <circle cx="16" cy="24.5" r="1" fill="currentColor" />
+                <circle cx="20.5" cy="23.5" r="1" fill="currentColor" />
+              </svg>
+              <h3>Rastreabilidade &amp; Laudos</h3>
+              <p>Laudos físico-químicos e microbiológicos por lote para confirmar pureza, concentração real e ausência de contaminantes.</p>
+            </article>
+
+            <article class="quality-card reveal">
+              <svg class="quality-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <path d="M27 8C16 8 9 14.5 9 27c12.5 0 19-7 19-19z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M9 27L21 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <h3>Fórmulas Limpas</h3>
+              <p>Ingredientes escolhidos pela biodisponibilidade e função real, sem corantes agressivos ou excesso de açúcares.</p>
+            </article>
+
+            <article class="quality-card reveal">
+              <svg class="quality-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <circle cx="18" cy="18" r="12" stroke="currentColor" stroke-width="1.5" />
+                <path d="M18 11v14M11 18h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <h3>Padrão Clínico</h3>
+              <p>Dosagens validadas pela literatura científica e revisadas junto à equipe multidisciplinar do ecossistema Encorpei.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. B2B: Lojas, Academias & Farmácias -->
+      <section class="section surface-slate" id="atacado">
+        <div class="container">
+          <div class="b2b-banner reveal">
+            <div class="b2b-copy">
+              <h2 class="b2b-title">Leve a linha Encorpei para a sua loja, academia ou farmácia.</h2>
+              <p class="b2b-desc">
+                Condições comerciais progressivas, suporte visual Black &amp; Gold para exposição e abastecimento direto da fábrica para parceiros em todo o país.
+              </p>
+            </div>
+            <button type="button" class="btn btn-gold btn-lg" data-open-b2b>
+              Solicitar tabela de atacado
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. FAQ Interativo -->
+      <section class="section" id="faq">
+        <div class="container">
+          <div class="section-header reveal">
+            <h2 class="section-title">Perguntas frequentes</h2>
+            <p class="section-subtitle">
+              Respostas objetivas sobre entregas, assinatura recorrente, laudos laboratoriais e parceria comercial.
+            </p>
+          </div>
+
+          <div class="faq-list reveal" id="faq-list">
+            <!-- Preenchido via js/app.js -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 9. Rodapé Minimalista Preto & Ouro -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="#hero" class="brand-wordmark brand-wordmark--footer" aria-label="ENCORPEI">
+              <svg viewBox="0 0 242 56" width="152" height="35" aria-hidden="true"><use href="#encorpei-logo" /></svg>
+            </a>
+            <p>
+              Suplementação Black &amp; Gold desenvolvida com foco em pureza, constância e integração ao ecossistema de saúde Encorpei.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h3>Navegação</h3>
+            <ul>
+              <li><a href="#produtos">Produtos</a></li>
+              <li><a href="#protocolo">Protocolo 30 Dias</a></li>
+              <li><a href="#ecossistema">O Ecossistema</a></li>
+              <li><a href="#qualidade">Qualidade &amp; Ciência</a></li>
+              <li><a href="#faq">Perguntas Frequentes</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Políticas</h3>
+            <ul>
+              <li><a href="#faq">Envios e prazos</a></li>
+              <li><a href="#faq">Trocas e devoluções</a></li>
+              <li><a href="#faq">Regras da assinatura</a></li>
+              <li><a href="#faq">Política de privacidade</a></li>
+              <li><a href="#faq">Termos de uso</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Contato comercial</h3>
+            <ul>
+              <li>comercial@encorpei.com.br</li>
+              <li>sac@encorpei.com.br</li>
+              <li>Atendimento: Seg a Sex, 9h às 18h</li>
+              <li>
+                <button
+                  type="button"
+                  style="background: none; border: 0; color: var(--gold-light); cursor: pointer; padding: 0; font-weight: 600;"
+                  data-open-b2b
+                >
+                  Solicitar tabela de atacado
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>&copy; 2026 ENCORPEI Suplementos. Todos os direitos reservados.</p>
+          <p class="footer-disclaimer">
+            Este produto não é um medicamento. Não exceder a recomendação diária de consumo indicada na embalagem. Mantenha fora do alcance de crianças. Consulte um nutricionista ou médico.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Carrinho Lateral (Drawer) -->
+    <div class="drawer-backdrop" id="cart-backdrop" aria-hidden="true"></div>
+    <aside
+      class="cart-drawer"
+      id="cart-drawer"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cart-drawer-title"
+    >
+      <div class="cart-header">
+        <h2 id="cart-drawer-title">Seu carrinho</h2>
+        <button type="button" class="icon-btn" id="cart-close" aria-label="Fechar carrinho">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="shipping-progress">
+        <p class="shipping-text tabular-nums" id="shipping-text">Frete grátis em compras acima de R$ 299,00</p>
+        <div class="shipping-bar" aria-hidden="true">
+          <div class="shipping-bar-fill" id="shipping-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="cart-body">
+        <div class="cart-empty" id="cart-empty">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 8h12l1 12H5L6 8z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <h3>Seu carrinho está vazio</h3>
+          <p>Escolha um dos pilares Encorpei ou garanta o Protocolo 30 Dias com frete grátis.</p>
+        </div>
+
+        <ul class="cart-items is-hidden" id="cart-items"></ul>
+      </div>
+
+      <div class="cart-footer is-hidden" id="cart-footer">
+        <div class="cart-summary-row cart-summary-row--savings is-hidden" id="cart-savings-row">
+          <span>Economia aplicada</span>
+          <span class="tabular-nums" id="cart-savings">- R$ 0,00</span>
+        </div>
+        <div class="cart-summary-row cart-summary-row--total">
+          <span>Subtotal</span>
+          <span class="tabular-nums" id="cart-subtotal">R$ 0,00</span>
+        </div>
+        <p class="checkout-feedback is-hidden" id="checkout-feedback" role="status"></p>
+        <button type="button" class="btn btn-gold btn-lg" id="checkout-btn">
+          Finalizar pedido
+        </button>
+      </div>
+    </aside>
+
+    <!-- Modal B2B: Tabela de Atacado -->
+    <div
+      class="modal-overlay"
+      id="b2b-modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="b2b-modal-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="b2b-modal-title">Solicitar tabela de atacado</h2>
+            <p class="modal-subtitle">
+              Preencha os dados da sua empresa para receber condições B2B e catálogo Black &amp; Gold no WhatsApp.
+            </p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Fechar modal">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <form class="modal-form" id="b2b-form">
+          <div class="field">
+            <label for="b2b-name">Nome completo</label>
+            <input id="b2b-name" name="name" type="text" placeholder="Seu nome" required autocomplete="name" />
+          </div>
+
+          <div class="field">
+            <label for="b2b-company">Empresa / CNPJ</label>
+            <input id="b2b-company" name="companyCnpj" type="text" placeholder="Nome da loja ou CNPJ" required />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="b2b-city">Cidade / UF</label>
+              <input id="b2b-city" name="city" type="text" placeholder="Ex: São Paulo / SP" required />
+            </div>
+            <div class="field">
+              <label for="b2b-whatsapp">WhatsApp</label>
+              <input
+                id="b2b-whatsapp"
+                name="whatsapp"
+                type="tel"
+                placeholder="(11) 99999-9999"
+                required
+                inputmode="tel"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="b2b-segment">Segmento</label>
+            <select id="b2b-segment" name="segment">
+              <option value="loja_suplementos">Loja de suplementos</option>
+              <option value="academia">Academia ou studio</option>
+              <option value="farmacia">Farmácia ou drogaria</option>
+              <option value="clinica">Clínica / Consultório</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-lg">Enviar solicitação</button>
+        </form>
+
+        <div class="modal-success is-hidden" id="b2b-success" role="status">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.8" />
+            <path d="M15.5 24.5l6 6 11.5-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <h3>Solicitação enviada</h3>
+          <p>
+            Nosso time comercial recebeu seus dados e enviará a tabela de atacado da linha Encorpei em até 1 dia útil pelo WhatsApp informado.
+          </p>
+          <button type="button" class="btn btn-outline-gold" data-close-modal>Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal App Encorpei -->
+    <div
+      class="modal-overlay"
+      id="app-modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="app-modal-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="app-modal-title">Ecossistema App Encorpei</h2>
+            <p class="modal-subtitle">
+              Acompanhe sua evolução com time multidisciplinar e destrave condição exclusiva direto na loja.
+            </p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Fechar modal">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <ul class="app-modal-points">
+          <li>• Planos integrados com nutricionistas, personal trainers, fisioterapeutas e médicos</li>
+          <li>• Protocolo de doses e constância sincronizado com seus suplementos Encorpei</li>
+          <li>• Desconto exclusivo automático para assinantes ativos na loja oficial</li>
+        </ul>
+
+        <form class="modal-form" id="app-form">
+          <div class="field">
+            <label for="app-name">Seu nome</label>
+            <input id="app-name" name="name" type="text" placeholder="Como devemos te chamar" required />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="app-email">E-mail</label>
+              <input id="app-email" name="email" type="email" placeholder="voce@email.com" required />
+            </div>
+            <div class="field">
+              <label for="app-whatsapp">WhatsApp</label>
+              <input id="app-whatsapp" name="whatsapp" type="tel" placeholder="(11) 99999-9999" inputmode="tel" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold btn-lg">Quero receber o acesso</button>
+        </form>
+
+        <div class="modal-success is-hidden" id="app-success" role="status">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.8" />
+            <path d="M15.5 24.5l6 6 11.5-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <h3>Cadastro registrado</h3>
+          <p>
+            Enviaremos os detalhes do App Encorpei e como ativar seu benefício exclusivo de membro direto na loja oficial.
+          </p>
+          <button type="button" class="btn btn-outline-gold" data-close-modal>Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/supabase-service.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
