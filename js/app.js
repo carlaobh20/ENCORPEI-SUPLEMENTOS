@@ -54,9 +54,39 @@
     }
   }
 
+  const RITUAL_STEPS = {
+    'pre-treino': {
+      timing: '30 min antes do treino',
+      title: 'Energia limpa e foco contínuo',
+      desc: '1 dose de Pré-Treino (250g) em 250ml de água gelada para ativar disposição, vasodilatação e concentração do primeiro ao último set.',
+      productId: 'pre-treino',
+    },
+    'pos-treino': {
+      timing: 'Logo após a sessão',
+      title: 'Recuperação e força real',
+      desc: '1 dose de Creatina Pura (300g) combinada ao Whey Protein para acelerar a reconstrução muscular e manter força constante todos os dias.',
+      productId: 'creatina-pura',
+    },
+    superavit: {
+      timing: 'Entre as principais refeições',
+      title: 'Superávit calórico inteligente',
+      desc: 'Hipercalórico Limpo (3kg) com carboidratos complexos para construir volume sólido sem excesso de açúcares simples.',
+      productId: 'hipercalorico-limpo',
+    },
+  };
+
   // Cache de elementos do DOM
   const els = {
     header: document.getElementById('site-header'),
+    heroSection: document.getElementById('hero'),
+    heroSpotlight: document.getElementById('hero-spotlight'),
+    ritualTabs: document.querySelectorAll('[data-ritual-tab]'),
+    ritualPanel: document.getElementById('ritual-panel'),
+    ritualTiming: document.getElementById('ritual-timing'),
+    ritualTitle: document.getElementById('ritual-title'),
+    ritualDesc: document.getElementById('ritual-desc'),
+    ritualDose: document.getElementById('ritual-dose'),
+    ritualAddBtn: document.getElementById('ritual-add-btn'),
     productsGrid: document.getElementById('products-grid'),
     protocolAddBtn: document.getElementById('protocol-add-btn'),
     protocolContents: document.getElementById('protocol-contents'),
@@ -115,12 +145,12 @@
   function renderProducts() {
     if (!els.productsGrid) return;
 
-    els.productsGrid.innerHTML = PRODUCTS.map((product) => {
+    els.productsGrid.innerHTML = PRODUCTS.map((product, index) => {
       const mode = state.productModes[product.id] || 'avulsa';
       const pricing = getProductPricing(product, mode);
 
       return `
-        <article class="product-card reveal" data-product-id="${product.id}">
+        <article class="product-card reveal" data-product-id="${product.id}" style="--reveal-delay: ${index * 70}ms">
           <div class="product-media">
             <img
               src="${product.image}"
@@ -513,6 +543,54 @@
       }
     });
 
+    // Ritual do Protocolo: troca entre momentos do dia
+    els.ritualTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.ritualTab;
+        const step = RITUAL_STEPS[key];
+        const product = step && PRODUCTS.find((p) => p.id === step.productId);
+        if (!step || !product) return;
+
+        els.ritualTabs.forEach((other) => {
+          const active = other === tab;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-selected', String(active));
+        });
+
+        els.ritualPanel?.classList.add('is-swapping');
+        window.setTimeout(() => {
+          if (els.ritualTiming) els.ritualTiming.textContent = step.timing;
+          if (els.ritualTitle) els.ritualTitle.textContent = step.title;
+          if (els.ritualDesc) els.ritualDesc.textContent = step.desc;
+          if (els.ritualDose) {
+            els.ritualDose.textContent = `Pilar principal: ${product.name} • ${formatBRL(product.price)}`;
+          }
+          if (els.ritualAddBtn) {
+            els.ritualAddBtn.dataset.productId = product.id;
+          }
+          els.ritualPanel?.classList.remove('is-swapping');
+        }, 120);
+      });
+    });
+
+    // Botão do Ritual: adiciona o pilar ativo direto ao carrinho
+    els.ritualAddBtn?.addEventListener('click', () => {
+      const productId = els.ritualAddBtn.dataset.productId || 'pre-treino';
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (!product) return;
+      addToCart({
+        id: product.id,
+        name: product.name,
+        mode: 'avulsa',
+        modeLabel: 'Compra avulsa',
+        price: product.price,
+        comparePrice: null,
+        freeShipping: false,
+        image: product.image,
+        alt: product.alt,
+      });
+    });
+
     // Adicionar Protocolo 30 Dias
     els.protocolAddBtn?.addEventListener('click', () => {
       addToCart({
@@ -735,6 +813,67 @@
     });
   }
 
+  // ---------- Parallax suave e luz interativa no Hero ----------
+  function initLivingMotion() {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    // Spotlight sutil que acompanha o ponteiro no Hero (desktop)
+    if (
+      els.heroSection &&
+      els.heroSpotlight &&
+      window.matchMedia('(pointer: fine)').matches
+    ) {
+      els.heroSection.addEventListener(
+        'pointermove',
+        (event) => {
+          const rect = els.heroSection.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width) * 100;
+          const y = ((event.clientY - rect.top) / rect.height) * 100;
+          els.heroSpotlight.style.setProperty('--mx', `${x.toFixed(1)}%`);
+          els.heroSpotlight.style.setProperty('--my', `${y.toFixed(1)}%`);
+          els.heroSpotlight.classList.add('is-active');
+        },
+        { passive: true }
+      );
+      els.heroSection.addEventListener('pointerleave', () => {
+        els.heroSpotlight.classList.remove('is-active');
+      });
+    }
+
+    // Parallax leve em imagens com [data-parallax]
+    const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]'));
+    if (!parallaxEls.length) return;
+
+    let ticking = false;
+    const updateParallax = () => {
+      const vh = window.innerHeight;
+      parallaxEls.forEach((el) => {
+        const container = el.parentElement;
+        if (!container) return;
+        const rect = container.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > vh + 120) return;
+        const speed = parseFloat(el.dataset.parallax || '0.08');
+        const offset = (rect.top + rect.height / 2 - vh / 2) * speed * -1;
+        const clamped = Math.max(-42, Math.min(42, offset));
+        el.style.setProperty('--parallax-y', `${clamped.toFixed(1)}px`);
+      });
+      ticking = false;
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateParallax);
+        }
+      },
+      { passive: true }
+    );
+    updateParallax();
+  }
+
   // Inicialização
   renderProducts();
   renderProtocolContents();
@@ -742,4 +881,5 @@
   renderCart();
   bindEvents();
   initScrollReveal();
+  initLivingMotion();
 })();

@@ -498,7 +498,7 @@ ol {
 }
 
 /* ==========================================================================
-   2. Hero Section (100vh Split com brilho dourado atrás do pack)
+   2. Hero Section (100vh Split com academia Black & Gold full-bleed)
    ========================================================================== */
 .hero {
   position: relative;
@@ -512,24 +512,64 @@ ol {
   isolation: isolate;
 }
 
-.hero::before {
-  content: '';
+.hero-bg {
   position: absolute;
-  top: -12%;
-  right: -8%;
-  width: 68vw;
-  height: 78vh;
-  z-index: -1;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.hero-bg-img {
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: 62% 28%;
+  opacity: 0.9;
+  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.03);
+  animation: heroBreathe 1.6s var(--ease-out) both;
+  will-change: transform;
+}
+
+@keyframes heroBreathe {
+  from {
+    opacity: 0.55;
+    transform: translate3d(0, 0, 0) scale(1.08);
+  }
+  to {
+    opacity: 0.9;
+    transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.03);
+  }
+}
+
+.hero-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(92deg, rgba(9, 9, 11, 0.94) 0%, rgba(9, 9, 11, 0.78) 38%, rgba(9, 9, 11, 0.22) 64%, rgba(9, 9, 11, 0.36) 100%),
+    linear-gradient(180deg, rgba(9, 9, 11, 0.62) 0%, rgba(9, 9, 11, 0.06) 32%, rgba(9, 9, 11, 0.14) 76%, rgba(9, 9, 11, 0.88) 100%),
+    radial-gradient(ellipse 52% 48% at 72% 45%, rgba(201, 162, 75, 0.1) 0%, transparent 72%);
+}
+
+.hero-spotlight {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
   background: radial-gradient(
-    ellipse at center,
-    rgba(201, 162, 75, 0.16) 0%,
-    rgba(201, 162, 75, 0.05) 38%,
-    transparent 68%
+    460px circle at var(--mx, 65%) var(--my, 45%),
+    rgba(229, 199, 122, 0.14),
+    transparent 65%
   );
 }
 
+.hero-spotlight.is-active {
+  opacity: 1;
+}
+
 .hero-main {
+  position: relative;
+  z-index: 2;
   flex: 1;
   display: grid;
   align-items: center;
@@ -583,55 +623,35 @@ ol {
   padding-inline: 24px;
 }
 
-.hero-visual {
+.hero-pack-peek {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-glow {
-  position: absolute;
-  inset: 8% 10%;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(229, 199, 122, 0.2) 0%,
-    rgba(201, 162, 75, 0.08) 42%,
-    transparent 70%
-  );
-  filter: blur(28px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hero-image-frame {
-  position: relative;
-  z-index: 1;
+  display: block;
   width: 100%;
+  max-width: 340px;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background-color: var(--bg-obsidian);
+  border: 1px solid rgba(201, 162, 75, 0.36);
+  background-color: rgba(9, 9, 11, 0.72);
+  box-shadow: 0 24px 56px -20px rgba(0, 0, 0, 0.95),
+    0 0 36px -16px rgba(201, 162, 75, 0.32);
+  transition: transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
 }
 
-.hero-image-frame img {
+.hero-pack-peek:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold-light);
+  box-shadow: 0 30px 64px -20px rgba(0, 0, 0, 0.95),
+    0 0 42px -12px rgba(229, 199, 122, 0.4);
+}
+
+.hero-pack-peek img {
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  filter: contrast(1.04) saturate(1.04);
-}
-
-/* Vignette radial/linear para fundir o pack completamente no preto obsidiana */
-.hero-image-frame::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 68% 64% at 50% 52%, transparent 48%, #09090b 98%),
-    linear-gradient(to right, #09090b 0%, transparent 20%, transparent 82%, #09090b 100%),
-    linear-gradient(to bottom, #09090b 0%, transparent 18%, transparent 80%, #09090b 100%);
+  filter: contrast(1.06) saturate(1.05);
 }
 
 /* Barra minimalista de confiança */
@@ -640,7 +660,9 @@ ol {
   z-index: 2;
   border-top: 1px solid var(--gold-border);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  background-color: rgba(18, 18, 21, 0.62);
+  background-color: rgba(9, 9, 11, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .trust-list {
@@ -666,6 +688,207 @@ ol {
   height: 18px;
   color: var(--gold);
   flex-shrink: 0;
+}
+
+/* ==========================================================================
+   2.5 O Ritual do Protocolo (Preparo do suplemento)
+   ========================================================================== */
+.ritual-section {
+  overflow: hidden;
+}
+
+.ritual-grid {
+  display: grid;
+  gap: clamp(32px, 5vw, 60px);
+  align-items: center;
+}
+
+.ritual-grid > * {
+  min-width: 0;
+}
+
+.ritual-media {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--gold-border-strong);
+  background-color: #09090b;
+  aspect-ratio: 16 / 10;
+  box-shadow: 0 32px 72px -28px rgba(0, 0, 0, 0.95),
+    0 0 54px -26px rgba(201, 162, 75, 0.28);
+}
+
+.ritual-img {
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: center;
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  transition: transform 420ms var(--ease-out);
+  will-change: transform;
+}
+
+.ritual-media:hover .ritual-img {
+  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.03);
+}
+
+.ritual-media-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 58%, rgba(9, 9, 11, 0.55) 100%);
+}
+
+.ritual-content {
+  width: 100%;
+  max-width: 520px;
+  min-width: 0;
+}
+
+.ritual-content .section-title {
+  font-size: clamp(1.48rem, 6vw, 2.35rem);
+}
+
+.ritual-copy {
+  margin-top: 16px;
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+}
+
+.ritual-tabs {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background-color: #0d0d10;
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-sm);
+}
+
+.ritual-tab {
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.ritual-tab:hover {
+  color: var(--text-primary);
+}
+
+.ritual-tab.is-active {
+  background-color: rgba(201, 162, 75, 0.2);
+  color: var(--gold-light);
+}
+
+.ritual-tab:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 1px;
+}
+
+.ritual-panel {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background-color: rgba(22, 22, 26, 0.85);
+  border: 1px solid var(--gold-border);
+  transition: opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.ritual-panel.is-swapping {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.ritual-timing {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--gold-light);
+}
+
+.ritual-step-title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.ritual-step-desc {
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.ritual-dose {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ritual-cta {
+  margin-top: 22px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   Faixa Cinética Black & Gold
+   ========================================================================== */
+.energy-marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--gold-border);
+  background-color: #0b0b0e;
+  padding-block: 16px;
+  user-select: none;
+}
+
+.marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: max-content;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.energy-marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-dot {
+  color: var(--gold);
+  opacity: 0.55;
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 /* ==========================================================================
@@ -831,6 +1054,124 @@ ol {
   font-size: var(--fs-sm);
   color: var(--text-secondary);
   min-height: 22px;
+}
+
+/* ==========================================================================
+   3.5 Galeria Viva: Corpo em Protocolo
+   ========================================================================== */
+.movement-section {
+  overflow: hidden;
+}
+
+.movement-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+
+.movement-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--gold-border);
+  background-color: #09090b;
+  aspect-ratio: 4 / 5;
+  isolation: isolate;
+  transition: border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.movement-card--wide {
+  aspect-ratio: 16 / 10;
+}
+
+.movement-card:hover {
+  border-color: var(--gold-border-hover);
+  box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.95),
+    0 0 40px -18px rgba(201, 162, 75, 0.25);
+}
+
+.movement-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.movement-media img {
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: center 22%;
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  transition: transform 540ms var(--ease-out);
+  will-change: transform;
+}
+
+.movement-card--wide .movement-media img {
+  object-position: center 42%;
+}
+
+.movement-card:hover .movement-media img {
+  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.05);
+}
+
+.movement-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 9, 11, 0.08) 0%,
+    rgba(9, 9, 11, 0.12) 45%,
+    rgba(9, 9, 11, 0.88) 100%
+  );
+}
+
+.movement-scrim--wide {
+  background: linear-gradient(
+    90deg,
+    rgba(9, 9, 11, 0.68) 0%,
+    rgba(9, 9, 11, 0.28) 52%,
+    rgba(9, 9, 11, 0.14) 100%
+  ),
+  linear-gradient(
+    180deg,
+    rgba(9, 9, 11, 0.04) 0%,
+    rgba(9, 9, 11, 0.82) 100%
+  );
+}
+
+.movement-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: clamp(22px, 3vw, 34px);
+  z-index: 2;
+}
+
+.movement-caption h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.movement-caption p {
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 44ch;
+}
+
+.movement-caption--wide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
 }
 
 /* ==========================================================================
@@ -1246,6 +1587,8 @@ ol {
    ========================================================================== */
 .b2b-banner {
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background: linear-gradient(135deg, #16161b 0%, #101014 100%);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-top: 2px solid var(--gold);
@@ -1257,6 +1600,27 @@ ol {
   align-items: flex-start;
   justify-content: space-between;
   box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+}
+
+.b2b-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url('../assets/images/hero-gym-black-gold.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.b2b-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(16, 16, 20, 0.94) 0%, rgba(16, 16, 20, 0.72) 100%);
+  pointer-events: none;
 }
 
 .b2b-copy {
@@ -1901,12 +2265,12 @@ ol {
   opacity: 1;
 }
 
-/* Scroll Reveal */
+/* Scroll Reveal com suporte a delay escalonado */
 .reveal {
   opacity: 0;
   transform: translateY(18px);
-  transition: opacity 640ms var(--ease-out),
-    transform 640ms var(--ease-out);
+  transition: opacity 640ms var(--ease-out) var(--reveal-delay, 0ms),
+    transform 640ms var(--ease-out) var(--reveal-delay, 0ms);
 }
 
 .reveal.is-visible {
@@ -1918,8 +2282,28 @@ ol {
    Media Queries (Mobile-first)
    ========================================================================== */
 @media (min-width: 600px) {
+  .ritual-tab {
+    padding: 0 10px;
+    font-size: var(--fs-sm);
+  }
+
   .products-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .movement-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .movement-card--wide {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 7;
+  }
+
+  .movement-caption--wide {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
   }
 
   .quality-grid {
@@ -1934,7 +2318,8 @@ ol {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .protocol-cta {
+  .protocol-cta,
+  .ritual-cta {
     width: auto;
   }
 }
@@ -1953,9 +2338,20 @@ ol {
   }
 
   .hero-main {
-    grid-template-columns: 1.04fr 1.06fr;
-    gap: 32px;
-    padding-block: 24px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 28px;
+    padding-block: 40px 44px;
+  }
+
+  .hero-pack-peek {
+    max-width: 248px;
+  }
+
+  .ritual-grid {
+    grid-template-columns: 1.15fr 0.85fr;
   }
 
   .trust-list {
@@ -2014,5 +2410,16 @@ ol {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+
+  .hero-bg-img,
+  .ritual-img,
+  .movement-media img {
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .marquee-track {
+    animation: none !important;
   }
 }
