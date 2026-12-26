@@ -9,6 +9,8 @@
     FREE_SHIPPING_THRESHOLD,
     PRODUCTS,
     PROTOCOL_BUNDLE,
+    SECONDARY_PACKS,
+    VISION_360_NODES,
     FAQ_ITEMS,
   } = window.ENCORPEI_DATA;
 
@@ -88,8 +90,20 @@
     ritualDose: document.getElementById('ritual-dose'),
     ritualAddBtn: document.getElementById('ritual-add-btn'),
     productsGrid: document.getElementById('products-grid'),
+    secondaryPacksGrid: document.getElementById('secondary-packs-grid'),
     protocolAddBtn: document.getElementById('protocol-add-btn'),
     protocolContents: document.getElementById('protocol-contents'),
+    wheelNodes: document.querySelectorAll('[data-wheel-node]'),
+    wheelActiveArc: document.getElementById('wheel-active-arc'),
+    wheelDetailBody: document.getElementById('wheel-detail-body'),
+    wheelKicker: document.getElementById('wheel-kicker'),
+    wheelTitle: document.getElementById('wheel-title'),
+    wheelIsolated: document.getElementById('wheel-isolated'),
+    wheelCommand: document.getElementById('wheel-command'),
+    wheelSynergy: document.getElementById('wheel-synergy'),
+    wheelCta: document.getElementById('wheel-cta'),
+    cartPackNudge: document.getElementById('cart-pack-nudge'),
+    cartNudgeBtn: document.getElementById('cart-nudge-btn'),
     faqList: document.getElementById('faq-list'),
     cartTrigger: document.getElementById('cart-trigger'),
     cartCount: document.getElementById('cart-count'),
@@ -246,6 +260,53 @@
         ? `Economize ${formatBRL(pricing.savings)} por mês • Cancele quando quiser`
         : `Ou ${formatBRL(product.subscriptionPrice)} na assinatura mensal`;
     }
+  }
+
+  // ---------- Renderização: Packs Secundários 360° ----------
+  function renderSecondaryPacks() {
+    if (!els.secondaryPacksGrid || !Array.isArray(SECONDARY_PACKS)) return;
+
+    els.secondaryPacksGrid.innerHTML = SECONDARY_PACKS.map((pack, index) => {
+      const savings = pack.compareAtPrice - pack.price;
+      const itemsHtml = pack.items
+        .map(
+          (item) => `
+          <li>
+            <svg class="check-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.5 10.25L8.25 14L15.5 6.25" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>${item}</span>
+          </li>
+        `
+        )
+        .join('');
+
+      return `
+        <article class="pack-card reveal" data-pack-card="${pack.id}" style="--reveal-delay: ${index * 80}ms">
+          <div class="pack-card-top">
+            <img class="pack-thumb" src="${pack.image}" alt="${pack.alt}" loading="lazy" width="176" height="148" />
+            <div>
+              <h3 class="pack-title">${pack.name}</h3>
+              <p class="pack-subtitle">${pack.subtitle}</p>
+            </div>
+          </div>
+
+          <ul class="pack-items">${itemsHtml}</ul>
+
+          <div class="pack-pricing">
+            <p class="pack-compare tabular-nums">Separados: <s>${formatBRL(pack.compareAtPrice)}</s></p>
+            <div class="pack-price-row">
+              <span class="pack-price tabular-nums">${formatBRL(pack.price)}</span>
+              <span class="pack-savings tabular-nums">Economize ${formatBRL(savings)} + Frete Grátis</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-gold btn-card" data-add-pack="${pack.id}">
+            Adicionar pack ao carrinho
+          </button>
+        </article>
+      `;
+    }).join('');
   }
 
   // ---------- Renderização: Lista do Protocolo ----------
@@ -436,6 +497,13 @@
       els.cartSavingsRow.classList.toggle('is-hidden', !showSavings);
       els.cartSavings.textContent = `- ${formatBRL(summary.savings)}`;
     }
+
+    if (els.cartPackNudge) {
+      const hasAnyPack = state.cart.some(
+        (line) => line.id === 'protocolo-30-dias' || line.mode === 'pack'
+      );
+      els.cartPackNudge.classList.toggle('is-hidden', isEmpty || hasAnyPack);
+    }
   }
 
   // ---------- Controle de Overlays (Drawer, Modais, Menu Mobile) ----------
@@ -589,6 +657,32 @@
         image: product.image,
         alt: product.alt,
       });
+    });
+
+    // Adicionar Packs Secundários 360°
+    els.secondaryPacksGrid?.addEventListener('click', (event) => {
+      const packBtn = event.target.closest('[data-add-pack]');
+      if (!packBtn) return;
+      const packId = packBtn.dataset.addPack;
+      const pack = SECONDARY_PACKS.find((p) => p.id === packId);
+      if (!pack) return;
+      addToCart({
+        id: pack.id,
+        name: pack.name,
+        mode: 'pack',
+        modeLabel: 'Pack 360° • Frete grátis',
+        price: pack.price,
+        comparePrice: pack.compareAtPrice,
+        freeShipping: true,
+        image: pack.image,
+        alt: pack.alt,
+      });
+    });
+
+    // Botão de sugestão de Pack dentro do Carrinho
+    els.cartNudgeBtn?.addEventListener('click', () => {
+      closeActiveOverlay(false);
+      document.getElementById('protocolo')?.scrollIntoView({ behavior: 'smooth' });
     });
 
     // Adicionar Protocolo 30 Dias
@@ -1094,12 +1188,83 @@
     obs.observe(ring);
   }
 
+  // ---------- Roda Orbital Interativa 360° ----------
+  function initVision360Wheel() {
+    if (!els.wheelNodes.length || !Array.isArray(VISION_360_NODES)) return;
+
+    const CIRCUMFERENCE = 791.68; // 2 * Math.PI * 126
+    const QUADRANT = CIRCUMFERENCE / 4; // 197.92
+    const OFFSET_BY_ID = {
+      all: 0,
+      energia: QUADRANT / 2, // 98.96 -> centraliza no topo (12h)
+      forca: -(QUADRANT / 2), // -98.96 -> centraliza à direita (3h)
+      construcao: -(QUADRANT * 1.5), // -296.88 -> centraliza embaixo (6h)
+      base: -(QUADRANT * 2.5), // -494.80 -> centraliza à esquerda (9h)
+    };
+
+    function activateNode(nodeId) {
+      const data = VISION_360_NODES.find((n) => n.id === nodeId);
+      if (!data) return;
+
+      els.wheelNodes.forEach((btn) => {
+        const active = btn.dataset.wheelNode === nodeId;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
+      if (els.wheelActiveArc) {
+        const offset = OFFSET_BY_ID[nodeId] ?? 0;
+        els.wheelActiveArc.setAttribute('stroke-dashoffset', offset.toFixed(2));
+        if (nodeId === 'all') {
+          els.wheelActiveArc.setAttribute('stroke-dasharray', `${CIRCUMFERENCE} 0`);
+        } else {
+          els.wheelActiveArc.setAttribute(
+            'stroke-dasharray',
+            `${QUADRANT.toFixed(2)} ${(CIRCUMFERENCE - QUADRANT).toFixed(2)}`
+          );
+        }
+      }
+
+      els.wheelDetailBody?.classList.add('is-swapping');
+      window.setTimeout(() => {
+        if (els.wheelKicker) els.wheelKicker.textContent = data.kicker;
+        if (els.wheelTitle) els.wheelTitle.textContent = data.title;
+        if (els.wheelIsolated) els.wheelIsolated.textContent = data.isolatedRisk;
+        if (els.wheelCommand) els.wheelCommand.textContent = data.commandBenefit;
+        if (els.wheelSynergy) els.wheelSynergy.textContent = data.synergy;
+        if (els.wheelCta) {
+          els.wheelCta.textContent = data.ctaLabel;
+          els.wheelCta.dataset.targetPack = data.packId;
+        }
+        els.wheelDetailBody?.classList.remove('is-swapping');
+      }, 110);
+    }
+
+    els.wheelNodes.forEach((btn) => {
+      btn.addEventListener('click', () => activateNode(btn.dataset.wheelNode));
+    });
+
+    els.wheelCta?.addEventListener('click', () => {
+      const targetId = els.wheelCta.dataset.targetPack || 'protocolo-30-dias';
+      const targetCard = document.querySelector(`[data-pack-card="${targetId}"]`);
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetCard.classList.add('is-highlighted');
+        window.setTimeout(() => targetCard.classList.remove('is-highlighted'), 2000);
+      } else {
+        document.getElementById('protocolo')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }
+
   // Inicialização
   renderProducts();
+  renderSecondaryPacks();
   renderProtocolContents();
   renderFaq();
   renderCart();
   bindEvents();
+  initVision360Wheel();
   initScrollReveal();
   initLivingMotion();
   initHeroSlideshow();
