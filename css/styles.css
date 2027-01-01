@@ -182,7 +182,7 @@ ol {
   margin-inline: auto;
 }
 
-/* Logo oficial extraída da embalagem Black & Gold */
+/* Logo oficial horizontal Encorpei | Suplementos (1364x228, proporção 5.98:1) */
 .brand-wordmark {
   display: inline-flex;
   align-items: center;
@@ -191,7 +191,8 @@ ol {
 }
 
 .brand-wordmark img {
-  height: 44px;
+  height: 30px;
+  max-width: min(210px, 56vw);
   width: auto;
   display: block;
   object-fit: contain;
@@ -200,25 +201,35 @@ ol {
 }
 
 .brand-wordmark:hover img {
-  filter: drop-shadow(0 0 12px rgba(229, 199, 122, 0.35));
+  filter: drop-shadow(0 0 12px rgba(52, 202, 147, 0.32));
   transform: translateY(-0.5px);
 }
 
 .brand-wordmark--mobile img {
-  height: 40px;
+  height: 32px;
+  max-width: 220px;
 }
 
 .brand-wordmark--footer img {
-  height: 64px;
+  height: 38px;
+  max-width: 250px;
 }
 
 @media (min-width: 960px) {
   .brand-wordmark img {
-    height: 52px;
+    height: 28px;
+    max-width: none;
   }
 
   .brand-wordmark--footer img {
-    height: 66px;
+    height: 44px;
+    max-width: none;
+  }
+}
+
+@media (min-width: 1180px) {
+  .brand-wordmark img {
+    height: 38px;
   }
 }
 
@@ -350,13 +361,13 @@ ol {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
 }
 
 .nav-brand-group {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -371,16 +382,34 @@ ol {
 .nav-links {
   display: none;
   align-items: center;
-  gap: 28px;
+  gap: 16px;
 }
 
 .nav-links a {
-  font-size: var(--fs-sm);
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--text-secondary);
   white-space: nowrap;
   position: relative;
   transition: color var(--dur-fast) var(--ease-out);
+}
+
+@media (min-width: 1180px) {
+  .nav-inner {
+    gap: 24px;
+  }
+
+  .nav-brand-group {
+    gap: 24px;
+  }
+
+  .nav-links {
+    gap: 28px;
+  }
+
+  .nav-links a {
+    font-size: var(--fs-sm);
+  }
 }
 
 .nav-links a::after {
@@ -1562,7 +1591,8 @@ ol {
 }
 
 .app-topbar .brand-logo-app {
-  height: 29px;
+  height: 22px;
+  max-width: 155px;
   width: auto;
   display: block;
   object-fit: contain;
@@ -1932,6 +1962,16 @@ ol {
   gap: 36px;
   padding-bottom: 44px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.footer-group-signature {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c7b17e;
 }
 
 .footer-brand p {
